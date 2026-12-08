@@ -1,0 +1,1664 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Zones Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Lexend:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,500;0,600;1,500&display=swap">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+/* Layout: exercise-book page on graph paper (matches the Venn, Tree, Bivariate and Quadratics tasks); one part per screen with a sticky progress strip. */
+:root{
+  --paper:#f6f8fc; --grid:#e6ebf4; --surface:#ffffff; --ink:#1b2333; --muted:#596378;
+  --line:#d3dae7; --accent:#2350b8; --accent-soft:#e3eafb; --warn:#a66300;
+  --ok:#1d8048; --ok-soft:#e1f3e8; --bad:#c13a3a; --bad-soft:#fbe6e6;
+  --z1:#cfe0ff; --z2:#ffe2b8; --z3:#d4f0dc; --map-line:#7d879b;
+  --miss:#e07a10; --miss-soft:#fff1e0; --miss-glow:rgba(224,122,16,.5);
+  --band-g:#b7e1cd; --band-g-ink:#0f3d23; --band-o:#fcd9a8; --band-o-ink:#5a3300; --band-r:#f4c7c3; --band-r-ink:#5c1612;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Lexend", "Segoe UI", system-ui, sans-serif;
+  --f-math:"STIX Two Text", "Cambria Math", "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#10151f; --grid:#161d2b; --surface:#19202e; --ink:#e7ebf3; --muted:#a0aabd;
+  --line:#2f3a51; --accent:#86a8ff; --accent-soft:#25335a; --warn:#f0b35a;
+  --ok:#5fcf8c; --ok-soft:#183626; --bad:#ff8585; --bad-soft:#3d1d22;
+  --z1:#243a66; --z2:#5a4220; --z3:#1f4a30; --map-line:#8d97ab;
+  --miss:#f5a35a; --miss-soft:#3a2a17; --miss-glow:rgba(245,163,90,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#10151f; --grid:#161d2b; --surface:#19202e; --ink:#e7ebf3; --muted:#a0aabd;
+  --line:#2f3a51; --accent:#86a8ff; --accent-soft:#25335a; --warn:#f0b35a;
+  --ok:#5fcf8c; --ok-soft:#183626; --bad:#ff8585; --bad-soft:#3d1d22;
+  --z1:#243a66; --z2:#5a4220; --z3:#1f4a30; --map-line:#8d97ab;
+  --miss:#f5a35a; --miss-soft:#3a2a17; --miss-glow:rgba(245,163,90,.5); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.5rem;font-weight:800}
+h3{font-size:1.02rem;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted)}
+.eyebrow{font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.m{font-family:var(--f-math);font-weight:600;font-size:1.12em;white-space:nowrap}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .bar{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.who{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 140px}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.step{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font:600 .85rem var(--f-body);cursor:pointer;display:grid;place-items:center}
+.step.cur{border-color:var(--accent);background:var(--accent);color:var(--surface)}
+.step.done{border-color:var(--accent);color:var(--accent)}
+.step:disabled{opacity:.4;cursor:not-allowed}
+.timer{font-variant-numeric:tabular-nums;font-weight:600;color:var(--muted);font-size:.95rem}
+.timer.over{color:var(--warn)}
+
+/* panels */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:22px;min-width:0}
+.panel-head{display:grid;gap:6px}
+.q{display:grid;gap:12px;padding-top:18px;border-top:1px dashed var(--line);min-width:0}
+.q-top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.q-top>span:nth-child(2){flex:1 1 240px;min-width:0}
+.q-num{font-family:var(--f-display);font-weight:800;color:var(--accent)}
+.q-tag{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.q-mark{margin-left:auto;font-weight:600;font-size:.9rem;padding:2px 10px;border-radius:99px}
+.q-mark:empty{display:none}
+.q.ok .q-mark{background:var(--ok-soft);color:var(--ok)}
+.q.part .q-mark{background:var(--accent-soft);color:var(--accent)}
+.q.bad .q-mark{background:var(--bad-soft);color:var(--bad)}
+.tip{font-size:.9rem;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.key{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 10px 10px 0;font-size:.95rem}
+.ctx{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+
+/* map + number line */
+.map{width:100%;max-width:440px;height:auto;display:block}
+.map .st{stroke:var(--map-line);stroke-width:1.4;stroke-linejoin:round}
+.map .z1{fill:var(--z1)} .map .z2{fill:var(--z2)} .map .z3{fill:var(--z3)}
+.map .sn{font:700 15px var(--f-body);fill:var(--ink);text-anchor:middle}
+.map .cd{fill:var(--ink)}
+.map .cn{font:500 12.5px var(--f-body);fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:3.5px;stroke-linejoin:round}
+.legend{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:.92rem;font-weight:600}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:6px;border:1px solid var(--map-line)}
+.map-row{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.map-row{grid-template-columns:1fr}}
+.plot{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.plot .pbg{fill:var(--surface)}
+.plot .ax{stroke:var(--ink);stroke-width:2}
+.plot .tk2{fill:var(--muted);font:600 19px var(--f-body)}
+.plot .um circle{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.plot .um text{fill:var(--surface);font:700 16px var(--f-body);text-anchor:middle}
+.plot .um.okc circle{fill:var(--ok)}
+.plot .um.badc circle{fill:var(--bad)}
+.plot .ring{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-dasharray:4 3}
+.plot .ringt{fill:var(--ok);font:700 15px var(--f-body);text-anchor:middle}
+.plot.tap{cursor:crosshair}
+.line-box{max-width:640px;width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.status{font-size:.88rem;color:var(--muted)}
+
+/* tables */
+.tw-wrap{overflow-x:auto}
+table.tw{border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.tw th,table.tw td{border:1.5px solid var(--ink);padding:6px 10px;text-align:center;min-width:52px}
+table.tw th{background:var(--paper);font-weight:600}
+table.tw td{font-weight:600}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;align-content:start;min-width:0;background:var(--surface)}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 .95rem var(--f-body);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 14px;cursor:pointer;text-align:left}
+.chip.m-chip{font-family:var(--f-math);font-size:1.1rem;font-weight:600}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--surface)}
+.chip.should{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok-soft)}
+.chip.should[aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
+.chip.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--ink)}
+.chip.city{font-weight:600}
+.chips.marked .chip.should{border-style:solid}
+
+/* inputs */
+input.box{font:600 1rem var(--f-body);text-align:center;padding:6px 4px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-variant-numeric:tabular-nums;width:4.4em}
+input.box.time{width:5.2em}
+input.box.frac{width:6.4em}
+input.box:focus{border-color:var(--accent);outline:none}
+input.box.okc{border-color:var(--ok);background:var(--ok-soft)}
+input.box.badc{border-color:var(--bad);background:var(--bad-soft)}
+.qlist{display:grid;gap:14px}
+.qa{display:grid;gap:8px;min-width:0}
+.qa-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qa-text{min-width:0}
+.ql{font-weight:600;color:var(--muted);margin-right:6px}
+.unit{color:var(--muted);font-weight:500}
+.work{font-family:var(--f-math);font-size:1.05rem;display:grid;gap:2px}
+
+/* buttons */
+.nav{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.btn{font:600 1rem var(--f-body);border-radius:12px;padding:12px 22px;border:1.5px solid var(--accent);cursor:pointer;background:var(--surface);color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--surface)}
+.btn.check{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.step:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* start */
+.hero{display:grid;gap:14px;padding-block:18px 26px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.field{display:grid;gap:6px}
+.field label{font-weight:600;font-size:.9rem}
+.field input{font:500 1.05rem var(--f-body);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.field input:focus{border-color:var(--accent);outline:none}
+.parts-list{display:grid;gap:8px;margin:0;padding:0;list-style:none;counter-reset:p}
+.parts-list li{display:flex;gap:12px;align-items:baseline;counter-increment:p}
+.parts-list li::before{content:counter(p);font-family:var(--f-display);font-weight:800;color:var(--accent);width:1.2em;flex:none}
+.rules{display:grid;gap:10px}
+.preview-note{font-size:.9rem;border:1px dashed var(--warn);color:var(--warn);border-radius:10px;padding:8px 12px}
+.ex code{font:600 1rem var(--f-body);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:2px 8px}
+
+/* feedback / results */
+.fb{border-left:4px solid var(--bad);background:var(--bad-soft);border-radius:0 10px 10px 0;padding:10px 14px;font-size:.92rem;display:grid;gap:8px;min-width:0}
+.fb b.fb-h{color:var(--bad)}
+.part-result{border-radius:12px;padding:12px 16px;font-weight:500;display:grid;gap:4px}
+.part-result.good{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok)}
+.part-result.mixed{background:var(--accent-soft);color:var(--ink);border:1px solid var(--accent)}
+.part-result strong{font-family:var(--f-display);font-size:1.25rem}
+.nav-hint{flex-basis:100%;text-align:right;font-size:.88rem;color:var(--muted)}
+table.scores{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.scores th,table.scores td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+table.scores th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+table.scores td.n{text-align:right;font-weight:600;white-space:nowrap}
+table.scores tr.total td{border-bottom:0;border-top:2px solid var(--ink);font-family:var(--f-display);font-weight:800;font-size:1.25rem}
+.scores-wrap{overflow-x:auto}
+.save{padding:12px 14px;border-radius:12px;border:1px solid var(--line);font-weight:500}
+.save.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.save.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.save.wait{color:var(--muted)}
+/* missed answers pulse orange when Check answers is pressed */
+.missing{animation:missPulse 1.1s ease-in-out infinite}
+input.box.missing{border-color:var(--miss);background:var(--miss-soft)}
+.missing:not(input){border-radius:12px;outline:2px solid var(--miss);outline-offset:4px}
+/* new interactives */
+.match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;max-width:480px}
+.mcol{display:grid;gap:8px;align-content:start}
+.mcol h3{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chip .bdg{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .78rem var(--f-body);margin-left:8px;padding:0 4px}
+.chip[aria-pressed="true"] .bdg{background:var(--surface);color:var(--accent)}
+.chip.okc{border-color:var(--ok);background:var(--ok-soft)}
+.chip.badc{border-color:var(--bad);background:var(--bad-soft)}
+.clock-wrap{display:flex;gap:18px 26px;flex-wrap:wrap;align-items:center}
+.clock-box{border-radius:12px;padding:4px}
+.clock{width:190px;height:190px;display:block}
+.clock .face{fill:var(--surface);stroke:var(--ink);stroke-width:3}
+.clock .tk{stroke:var(--ink);stroke-width:2}
+.clock .num{font:600 15px var(--f-body);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.clock .hh{stroke:var(--ink);stroke-width:7;stroke-linecap:round}
+.clock .mh{stroke:var(--accent);stroke-width:4;stroke-linecap:round}
+.clock .ghost line{stroke:var(--ok);stroke-dasharray:6 4;stroke-linecap:round}
+.clock .hub{fill:var(--ink)}
+.ctrls{display:grid;gap:10px;min-width:0}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap}
+.btn.sm{padding:7px 12px;font-size:.92rem;border-radius:9px}
+input.rng{width:100%;max-width:440px;accent-color:var(--accent)}
+.readout{font:800 2.1rem var(--f-display);font-variant-numeric:tabular-nums;line-height:1}
+.slider-box{display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;max-width:480px;min-width:0}
+.slots{display:flex;gap:8px;flex-wrap:wrap}
+.slot{min-width:118px;border:1.5px dashed var(--line);border-radius:10px;padding:7px 10px;font-weight:600;background:var(--paper);color:var(--muted);text-align:left;font-family:var(--f-body);font-size:.95rem}
+.slot.filled{border-style:solid;border-color:var(--accent);background:var(--surface);color:var(--ink);cursor:pointer}
+.slot.okc{border-color:var(--ok);background:var(--ok-soft)}
+.slot.badc{border-color:var(--bad);background:var(--bad-soft)}
+.slot b{color:var(--accent);margin-right:6px}
+.chip.used{opacity:.4}
+.map .st.tap,.map .sn.tap{cursor:pointer}
+.map .st.sel{stroke:var(--accent);stroke-width:4.5}
+.map .st.okc{stroke:var(--ok);stroke-width:4.5}
+.map .st.badc{stroke:var(--bad);stroke-width:4.5;stroke-dasharray:7 4}
+.map .cd,.map .cn{pointer-events:none}
+@keyframes missPulse{0%,100%{box-shadow:0 0 0 0 var(--miss-glow)}50%{box-shadow:0 0 0 7px var(--miss-glow)}}
+.nav-hint.warn{color:var(--miss);font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.missing{box-shadow:0 0 0 4px var(--miss-glow)}}
+.tr-end{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.btn.end-btn{padding:8px 14px;font-size:.88rem;border-radius:10px;min-height:44px;line-height:1.2}
+.end-confirm{max-width:1240px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line)}
+.end-confirm p{margin:0}
+.end-btns{display:flex;gap:10px}
+.end-btns .btn{min-height:44px;padding:8px 18px}
+@media (max-width:560px){.who{flex:1 1 70px}.live-stat{min-width:0;max-width:62%;overflow:hidden;text-overflow:ellipsis}.tr-end{width:100%;justify-content:space-between}.btn.end-btn{font-size:.82rem;padding:6px 10px}}
+/* Phone held sideways: keep the sticky bar short so the task has room */
+@media (max-height:500px) and (min-width:561px){
+  .top .bar{padding-block:6px;row-gap:6px}
+  .steps{gap:4px}
+  .step{width:36px;height:36px}
+  .tr-end{gap:8px}
+  .btn.end-btn{font-size:.8rem;padding:6px 10px;min-height:40px}
+}
+
+@media (pointer:coarse){
+  input.box{font-size:16px}
+  .step{width:40px;height:40px;font-size:.95rem}
+  .chip,.btn.sm,.slot{min-height:44px}
+  #resTable thead th .sortbtn{min-height:40px;padding:8px 6px;margin:-8px -6px}
+}
+.class-tag{display:inline-flex;gap:8px;align-items:center;font-weight:600;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;align-self:end}
+
+/* live sending status (student) */
+.live-stat{font-size:.82rem;font-weight:600;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.live-stat.ok{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
+.live-stat:empty{display:none}
+
+/* teacher screen */
+.link-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.link-row input{flex:1 1 280px;min-width:0;font:500 1rem var(--f-body);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.copy-msg{font-size:.88rem;color:var(--ok);font-weight:600}
+.res-head{display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap}
+.res-head h2{flex:1 1 auto}
+.counts{font-weight:600;font-variant-numeric:tabular-nums}
+.conn{display:inline-flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.conn .dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.conn.live .dot{background:var(--ok)}
+.conn.wait .dot{background:var(--miss)}
+.conn.bad .dot{background:var(--bad)}
+.conn.bad{color:var(--bad)}
+.res-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* Name column stays in view while the results table scrolls sideways on a narrow screen */
+table.res th:first-child,table.res td.name{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--line)}
+/* Bigger tap targets on touch screens */
+table.res{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+table.res th,table.res td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.res th{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;line-height:1.25}
+table.res th.pc,table.res td.pc{text-align:center;min-width:64px}
+table.res td.pc{font-weight:600;border-left:2px solid var(--surface)}
+table.res td.name{font-weight:600;min-width:120px;max-width:220px;overflow-wrap:break-word}
+#teacher.wrap{max-width:1180px}
+table.res td:last-child,table.res th:last-child{white-space:nowrap}
+table.res th .sortbtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;border-radius:6px;padding:2px 4px;margin:-2px -4px}
+table.res th.pc .sortbtn{justify-content:center}
+table.res th .sortbtn:hover{color:var(--ink);background:var(--paper)}
+table.res th .sortbtn:focus-visible{outline:2px solid var(--accent, #2563eb);outline-offset:1px}
+table.res th .arrow{opacity:.35;font-size:.9em;letter-spacing:0}
+table.res th .arrow.on{opacity:1;color:var(--ink)}
+td.pc.g{background:var(--band-g);color:var(--band-g-ink)}
+td.pc.o{background:var(--band-o);color:var(--band-o-ink)}
+td.pc.r{background:var(--band-r);color:var(--band-r-ink)}
+td.status{white-space:nowrap}
+td.status.fin{color:var(--ok);font-weight:600}
+td.status.ended{color:var(--warn);font-weight:600}
+td.pc.nd{color:var(--muted);font-style:italic;font-size:.9em}
+.empty{color:var(--muted);text-align:center;padding:26px 8px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.confirm{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--bad-soft);border:1px solid var(--bad);border-radius:12px;padding:10px 14px}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn.danger.solid{background:var(--bad);color:var(--surface)}
+.print-title{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;background-image:none;color:#000}
+  body::before,.no-print,#app,#top{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .panel{border:0;padding:0;background:#fff}
+  .print-title{display:block;font:700 16pt var(--f-display);margin-bottom:8px;color:#000}
+  table.res{font-size:9pt;color:#000;width:100%;table-layout:auto}
+  table.res th,table.res td{padding:5px 5px}
+  table.res th.pc,table.res td.pc{min-width:0}
+  table.res th{color:#333}
+  table.res th .arrow{display:none}
+  table.res th,table.res td{border-bottom:1px solid #bbb}
+  table.res td.pc{-webkit-print-color-adjust:exact;print-color-adjust:exact;border-left:2px solid #fff}
+  td.pc.g{background:#b7e1cd!important;color:#0f3d23}
+  td.pc.o{background:#fcd9a8!important;color:#5a3300}
+  td.pc.r{background:#f4c7c3!important;color:#5c1612}
+}
+/* ---------- Student top banner ----------
+   Laptop: one row (name · class, status, part circles, timer, End my task at the far right).
+   Phone: two compact rows. */
+.live-stat .ls-short{display:none}
+@media (min-width:561px) and (min-height:501px){
+  .top .bar{max-width:1240px;flex-wrap:nowrap;gap:12px}
+  .who{flex:0 1 auto}
+  .steps{flex-wrap:nowrap;flex:0 0 auto}
+  .live-stat{flex:0 0 auto}
+  .tr-end{flex-wrap:nowrap;flex:0 0 auto}
+  .btn.end-btn{white-space:nowrap}
+}
+/* narrower laptop: shrink slightly so it stays on one row (never shorten the wording) */
+@media (min-width:561px) and (max-width:1180px) and (min-height:501px){
+  .top .bar{gap:8px;padding-block:8px}
+  .who{font-size:.9rem}
+  .live-stat{font-size:.76rem;padding:3px 8px}
+  .steps{gap:4px}
+  .step{width:28px;height:28px;font-size:.8rem}
+  .timer{font-size:.85rem}
+  .tr-end{gap:8px}
+  .btn.end-btn{font-size:.8rem;padding:6px 10px;min-height:36px}
+}
+/* phone turned sideways: two compact rows */
+@media (max-height:500px) and (min-width:561px){
+  .top .bar{flex-wrap:wrap;row-gap:4px;padding-block:5px;gap:8px}
+  .steps{flex-wrap:nowrap}
+  .step{width:32px;height:32px}
+  .tr-end{flex-basis:100%;justify-content:flex-end;gap:10px}
+  .btn.end-btn{font-size:.78rem;padding:4px 10px;min-height:34px}
+  .timer{font-size:.85rem}
+}
+/* phone held upright: two compact rows; row 1 name, short status, circles; row 2 timer and End */
+@media (max-width:560px){
+  .top .bar{flex-wrap:wrap;gap:6px;row-gap:4px;padding-block:6px}
+  .who{flex:1 1 0;min-width:0;font-size:.88rem;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.2}
+  .live-stat{flex:0 0 auto;font-size:.72rem;padding:2px 7px;max-width:none}
+  .live-stat .ls-short{display:inline}
+  .live-stat .ls-long{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .steps{flex:0 0 auto;flex-wrap:nowrap;gap:4px}
+  .step{width:28px;height:28px;font-size:.8rem}
+  .tr-end{flex-basis:100%;width:auto;justify-content:space-between;gap:8px}
+  .timer{font-size:.82rem}
+  .btn.end-btn{font-size:.76rem;padding:4px 10px;min-height:34px}
+}
+</style>
+</head>
+<body>
+
+<header class="top" id="top" hidden>
+  <div class="bar">
+    <div class="who" id="who"></div>
+    <span class="live-stat" id="liveStat" role="status"></span>
+    <nav class="steps" id="steps" aria-label="Parts"></nav>
+    <div class="tr-end">
+      <div class="timer" id="timer" aria-live="off">0:00</div>
+      <button class="btn end-btn" id="endBtn" type="button" hidden>End my task, and send my scores</button>
+    </div>
+  </div>
+  <div class="end-confirm" id="endConfirm" role="alertdialog" aria-labelledby="endQ" hidden>
+    <p id="endQ"><strong>Are you sure? You can't go back.</strong></p>
+    <div class="end-btns"><button class="btn" id="endNo" type="button">Keep going</button><button class="btn primary" id="endYes" type="button">Yes</button></div>
+  </div>
+</header>
+
+<main class="wrap" id="app" hidden>
+  <section id="s-start" class="screen">
+    <div class="hero">
+      <h1>Time Zones Review</h1>
+      <p class="muted">About 20 minutes. There are six short parts. At the end of each part, press <b>Check answers</b> and read the feedback before you move on.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Your details</h2><p class="muted">Type your name so your teacher gets your results.</p></div>
+      <form class="form" id="nameForm" autocomplete="off">
+        <div class="field"><label for="fn">First name</label><input id="fn" required maxlength="40"></div>
+        <div class="class-tag" id="classTag" hidden>Class: <span id="classShow"></span></div>
+        <div class="field" id="classField" hidden><label for="cl">Class</label><input id="cl" maxlength="20" placeholder="Year.Class (e.g. 9.1)"></div>
+      </form>
+      <ul class="parts-list" id="partsList"></ul>
+      <div class="rules">
+        <div class="key"><b>24-hour time.</b> Type times as four digits, with or without a colon, for example <span class="ex"><code>0705</code></span> or <span class="ex"><code>19:45</code></span>. Do not add am or pm.</div>
+        <div class="key"><b>UTC.</b> UTC is the world's reference time. Perth is <b>UTC+8</b>, which means 8 hours ahead of UTC. A city with a <b>bigger</b> UTC number is <b>ahead</b>. A city with a <b>smaller</b> UTC number is <b>behind</b>.</div>
+        <div class="key"><b>Crossing midnight.</b> If your answer goes past midnight, the day changes. Going forward past 2400 is the next day. Going back past 0000 is the day before.</div>
+        <div class="key"><b>Fractions of an hour.</b> When there are two boxes, write the fraction first, then in simplest form. Example: 30 minutes = <span class="ex"><code>30/60</code></span> = <span class="ex"><code>1/2</code></span> of an hour.</div>
+        <div class="key"><b>Interactive questions.</b> Tap a button to choose. On the number line, tap a city, then tap its place. On the map, tap a state to select it. To set a clock or time, use the buttons or the slider. To match or put things in order, tap one item, then the next.</div>
+      </div>
+      <div class="nav"><span></span><button class="btn primary" id="startBtn" disabled>Start the task</button></div>
+    </div>
+  </section>
+
+  <div id="partHost"></div>
+
+  <section id="s-review" class="screen" hidden>
+    <div class="panel">
+      <div class="panel-head"><span class="eyebrow" id="revEyebrow">All parts checked</span><h2 id="revTitle">Ready to submit</h2>
+        <p class="muted" id="revSub">Here are your scores. Press Submit to send them to your teacher.</p></div>
+      <div class="scores-wrap"><table class="scores" id="scoreTable"></table></div>
+      <div class="save" id="saveStatus" role="status" hidden></div>
+      <div class="nav"><button class="btn" id="revBack">Back to Part 6</button><span style="display:flex;gap:12px;flex-wrap:wrap;margin-left:auto"><button class="btn primary" id="submitBtn">Submit</button></span></div>
+    </div>
+  </section>
+
+  <div class="nav" id="partNav" hidden style="margin-top:16px">
+    <button class="btn" id="prevBtn">Back</button>
+    <span style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn check" id="checkBtn">Check answers</button>
+      <button class="btn primary" id="nextBtn">Next part</button>
+    </span>
+    <span class="nav-hint" id="navHint" aria-live="polite"></span>
+  </div>
+</main>
+
+<!-- ================= TEACHER SCREEN ================= -->
+<main class="wrap" id="teacher" hidden>
+  <section id="t-setup">
+    <div class="hero">
+      <h1>Time Zones Review</h1>
+      <p class="muted">Teacher screen. Start a session for your class, share the student link, and watch results arrive live on this screen.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Start a class</h2><p class="muted">Type your class, then press Start.</p></div>
+      <form class="form" id="tForm" autocomplete="off">
+        <div class="field"><label for="tcl">Class</label><input id="tcl" maxlength="20" placeholder="Year.Class (e.g. 9.1)"></div>
+      </form>
+      <p class="muted">Results are kept only while this task is running and are removed when you press <strong>Clear</strong>, or automatically after 24 hours.<br>Nothing is stored online.</p>
+      <p class="muted" id="expiredMsg" role="status" hidden>The last class's results were removed automatically after 24 hours.</p>
+      <div class="nav"><span></span><button class="btn primary" id="tStart" disabled>Start</button></div>
+    </div>
+  </section>
+
+  <section id="t-live" hidden style="display:grid;gap:18px">
+    <div class="panel no-print">
+      <div class="panel-head"><span class="eyebrow">Student link</span><h2 id="tLinkTitle">Share this link with your class</h2>
+        <p class="muted">Display this link or paste it into Teams, Connect or OneNote. Keep this tab open during the lesson.</p></div>
+      <div class="link-row">
+        <input id="linkOut" readonly aria-label="Student link">
+        <button class="btn primary" id="copyBtn" type="button">Copy</button>
+        <span class="copy-msg" id="copyMsg" role="status"></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="print-title" id="printTitle"></div>
+      <div class="res-head no-print">
+        <h2 id="tResTitle">Live results</h2>
+        <span class="counts" id="counts">0 joined · 0 finished</span>
+        <span class="conn wait" id="conn" role="status"><span class="dot"></span><span id="connText">Connecting…</span></span>
+      </div>
+      <div class="res-wrap"><table class="res" id="resTable"></table></div>
+      <p class="empty no-print" id="emptyMsg">No students yet. Their names appear here as soon as they press Start.</p>
+      <div class="actions no-print">
+        <button class="btn" id="dlBtn" type="button">Download results</button>
+        <button class="btn" id="printBtn" type="button">Print</button>
+        <button class="btn danger" id="clearBtn" type="button">Clear</button>
+        <button class="btn" id="newRoomBtn" type="button" hidden>Start with a new room code</button>
+      </div>
+      <div class="confirm no-print" id="clearConfirm" hidden>
+        <span>Clear all results for this class? This cannot be undone. Download them first if you need them.</span>
+        <button class="btn danger solid" id="clearYes" type="button">Yes, clear</button>
+        <button class="btn" id="clearNo" type="button">Cancel</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ---------- Settings ---------- */
+const TASK_SLUG = "time-zones-review";       // also the GitHub repository name
+const TASK_TITLE = "Time Zones Review";
+const SUGGESTED_MINUTES = 20;
+const PART_NAMES = ["12/24-hour", "Australia", "World & UTC", "UTC calcs", "Durations", "Real world"];
+
+/* ---------- Which page: no room code = teacher screen; ?room=… = student page ---------- */
+const params = new URLSearchParams(location.search);
+const ROOM = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+const LINK_CLASS = (params.get("class") || "").trim().slice(0, 20);
+const MODE = ROOM ? "student" : "teacher";
+const $ = id => document.getElementById(id);
+
+/* ---------- Saved in this browser only (wrapped so blocked storage never breaks the page) ---------- */
+const store = {
+  get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+// Results are only kept while a task is running: removed on Clear, or automatically 24 hours after the class started.
+const KEEP_MS = 24 * 60 * 60 * 1000;
+function purgeExpired() {
+  let removedCurrent = false;
+  try {
+    const now = Date.now(), cur = store.get(TASK_SLUG + ":current-room");
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith(TASK_SLUG + ":room:")) {
+        const v = store.get(k);
+        if (!v || typeof v.created !== "number" || now - v.created > KEEP_MS) {
+          localStorage.removeItem(k);
+          if (v && v.room === cur) removedCurrent = true;
+        }
+      } else if (k.startsWith(TASK_SLUG + ":outbox:")) {
+        const v = store.get(k);
+        if (!v || typeof v.savedAt !== "number" || now - v.savedAt > KEEP_MS) localStorage.removeItem(k);
+      }
+    });
+    if (cur && !store.get(TASK_SLUG + ":room:" + cur)) localStorage.removeItem(TASK_SLUG + ":current-room");
+  } catch (e) {}
+  return removedCurrent;
+}
+// Connection settings. The default uses the free PeerJS service, which only introduces browsers to each other.
+function peerOptions() { return { debug: 0 }; }
+const liveLibReady = () => typeof window.Peer === "function";
+const teacherPeerId = room => TASK_SLUG + "-" + room;
+
+/* =====================================================================
+   TEACHER SCREEN
+   ===================================================================== */
+const CUR_KEY = TASK_SLUG + ":current-room";
+const roomKey = r => TASK_SLUG + ":room:" + r;
+let TS = null;                 // { room, cls, created, rows: { key: row } }
+let tPeer = null, tRetry = 0, tTimer = null;
+
+function newRoomCode() {
+  const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
+  let s = "";
+  const r = new Uint32Array(6);
+  try { crypto.getRandomValues(r); } catch (e) { for (let i = 0; i < 6; i++) r[i] = Math.floor(Math.random() * 1e9); }
+  for (let i = 0; i < 6; i++) s += A[r[i] % A.length];
+  return s;
+}
+function saveTS() { if (!TS) return; store.set(roomKey(TS.room), TS); store.set(CUR_KEY, TS.room); }
+const nameKey = n => String(n || "").trim().replace(/\s+/g, " ").toLowerCase();
+const pctNum = v => (typeof v === "number" ? Math.round(v * 100) : null);
+const band = p => (p === null ? "" : p >= 76 ? "g" : p >= 50 ? "o" : "r");
+const timeStr = ms => { try { return new Date(ms).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } };
+const dateStr = ms => { const d = new Date(ms); return String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + d.getFullYear(); };
+
+function studentLink() {
+  const base = (location.origin && location.origin !== "null" ? location.origin + location.pathname : location.href.split(/[?#]/)[0]);
+  return base + "?room=" + TS.room + "&class=" + encodeURIComponent(TS.cls);
+}
+
+function teacherInit() {
+  $("teacher").hidden = false;
+  if (purgeExpired()) $("expiredMsg").hidden = false;
+  setInterval(() => { if (TS && typeof TS.created === "number" && Date.now() - TS.created > KEEP_MS) { endClass(); $("expiredMsg").hidden = false; } }, 60 * 1000);
+  const cur = store.get(CUR_KEY);
+  const saved = cur ? store.get(roomKey(cur)) : null;
+  if (saved && saved.room && saved.rows) { TS = saved; showLive(); } else showSetup();
+}
+function showSetup() {
+  $("t-setup").hidden = false; $("t-live").hidden = true;
+  $("tcl").value = ""; $("tStart").disabled = true;
+}
+$("tcl").addEventListener("input", () => $("tStart").disabled = !$("tcl").value.trim());
+$("tForm").addEventListener("submit", e => { e.preventDefault(); if ($("tcl").value.trim()) $("tStart").click(); });
+$("tStart").addEventListener("click", () => {
+  const cls = $("tcl").value.trim().slice(0, 20);
+  if (!cls) return;
+  TS = { room: newRoomCode(), cls, created: Date.now(), rows: {} };
+  $("expiredMsg").hidden = true;
+  saveTS(); showLive();
+});
+function showLive() {
+  $("t-setup").hidden = true; $("t-live").hidden = false;
+  $("linkOut").value = studentLink();
+  $("tLinkTitle").textContent = "Share this link with " + TS.cls;
+  $("tResTitle").textContent = "Live results · " + TS.cls;
+  $("printTitle").textContent = TASK_TITLE + " · " + TS.cls + " · " + new Date().toLocaleDateString("en-AU");
+  $("newRoomBtn").hidden = true;
+  renderTable();
+  startTeacherPeer();
+}
+$("copyBtn").addEventListener("click", () => {
+  const txt = $("linkOut").value, done = () => { $("copyMsg").textContent = "Copied"; setTimeout(() => $("copyMsg").textContent = "", 2500); };
+  const fallback = () => { const i = $("linkOut"); i.focus(); i.select(); try { document.execCommand("copy"); done(); } catch (e) { $("copyMsg").textContent = "Select the link and copy it"; } };
+  try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (e) { fallback(); }
+});
+
+function setConn(state, text) {
+  const c = $("conn");
+  c.className = "conn " + ({ live: "live", wait: "wait", bad: "bad" }[state] || "wait");
+  $("connText").textContent = text;
+}
+function teacherBackoff() { return Math.min(15000, 1000 * 2 ** Math.min(tRetry, 4)); }
+function startTeacherPeer() {
+  clearTimeout(tTimer);
+  if (!liveLibReady()) { setConn("bad", "The live connection did not load. Check the internet connection, then refresh this page."); return; }
+  if (tPeer && !tPeer.destroyed) { try { tPeer.destroy(); } catch (e) {} }
+  setConn("wait", "Connecting…");
+  const p = new Peer(teacherPeerId(TS.room), peerOptions());
+  tPeer = p;
+  p.on("open", () => { if (p !== tPeer) return; tRetry = 0; setConn("live", "Live: students can connect"); });
+  p.on("connection", c => {
+    c.on("data", d => onStudentData(c, d));
+  });
+  p.on("disconnected", () => {
+    if (p !== tPeer || p.destroyed) return;
+    setConn("wait", "Reconnecting…");
+    tTimer = setTimeout(() => { try { if (!p.destroyed) p.reconnect(); } catch (e) { startTeacherPeer(); } }, teacherBackoff());
+    tRetry++;
+  });
+  p.on("error", err => {
+    if (p !== tPeer) return;
+    const type = err && err.type;
+    if (type === "peer-unavailable") return;
+    tRetry++;
+    if (type === "unavailable-id") {
+      // Usually this screen was just refreshed and the old connection has not closed yet. Try again shortly.
+      if (tRetry <= 6) { setConn("wait", "Reconnecting…"); try { p.destroy(); } catch (e) {} tTimer = setTimeout(startTeacherPeer, 2500 * tRetry); }
+      else { setConn("bad", "This room code is already open on another screen."); $("newRoomBtn").hidden = false; }
+      return;
+    }
+    setConn("wait", "Reconnecting…");
+    try { p.destroy(); } catch (e) {}
+    tTimer = setTimeout(startTeacherPeer, teacherBackoff());
+  });
+}
+window.addEventListener("online", () => { if (MODE === "teacher" && TS && (!tPeer || tPeer.destroyed || tPeer.disconnected)) startTeacherPeer(); });
+
+$("newRoomBtn").addEventListener("click", () => {
+  if (!TS) return;
+  const old = TS.room;
+  TS.room = newRoomCode();
+  store.del(roomKey(old)); saveTS();
+  tRetry = 0; showLive();
+});
+
+function onStudentData(conn, d) {
+  if (!d || d.type !== "progress" || !TS) return;
+  const name = String(d.name || "").trim().replace(/\s+/g, " ").slice(0, 40);
+  if (!name) return;
+  // One row per device: the same student reloading keeps their row; two students with the same
+  // first name on different devices get separate rows; a shared device used by two names gets two rows.
+  const dev = String(d.device || d.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
+  const key = dev + "|" + nameKey(name);
+  const now = Date.now();
+  let row = TS.rows[key];
+  if (!row) row = TS.rows[key] = { name, parts: [null, null, null, null, null, null], overall: null, finished: false, joined: now, submittedAt: null };
+  row.name = name;
+  (Array.isArray(d.parts) ? d.parts : []).slice(0, 6).forEach((v, i) => { if (typeof v === "number" && v >= 0 && v <= 1) row.parts[i] = v; });
+  if (typeof d.overall === "number" && d.overall >= 0 && d.overall <= 1) row.overall = d.overall;
+  if (d.finished && d.endedEarly) row.endedEarly = true;
+  if (d.finished) { row.finished = true; if (!row.submittedAt) row.submittedAt = typeof d.submittedAt === "number" ? d.submittedAt : now; }
+  row.updated = now;
+  saveTS(); renderTable();
+  try { conn.send({ type: "ack", id: d.id, seq: d.seq }); } catch (e) {}
+}
+
+// Sortable columns: 0 Name, 1-6 parts, 7 Overall, 8 Status, 9 Submitted.
+// First click ascending, next click descending, and so on. Blanks always go to the bottom.
+function sortKey(r, col) {
+  if (col === 0) return r.name.toLowerCase();
+  if (col >= 1 && col <= 6) return pctNum(r.parts[col - 1]);
+  if (col === 7) return pctNum(r.overall);
+  if (col === 8) return r.finished ? (r.endedEarly ? 1 : 2) : 0;
+  if (col === 9) return r.submittedAt || null;
+  return null;
+}
+function sortedRows() {
+  const rows = Object.values(TS.rows).sort((a, b) => a.joined - b.joined);
+  const s = TS.sort;
+  if (!s || typeof s.col !== "number") return rows;
+  const dir = s.dir === "desc" ? -1 : 1;
+  return rows.map((r, i) => ({ r, i, k: sortKey(r, s.col) })).sort((a, b) => {
+    const an = a.k === null || a.k === undefined, bn = b.k === null || b.k === undefined;
+    if (an || bn) return an && bn ? a.i - b.i : an ? 1 : -1;
+    const c = typeof a.k === "string" ? a.k.localeCompare(b.k) : a.k - b.k;
+    return c ? c * dir : a.i - b.i;
+  }).map(x => x.r);
+}
+function sortBy(col) {
+  const s = TS.sort;
+  TS.sort = { col, dir: s && s.col === col && s.dir === "asc" ? "desc" : "asc" };
+  saveTS(); renderTable();
+  const b = document.querySelector('#resTable th button[data-col="' + col + '"]'); if (b) b.focus();
+}
+function sortTh(label, col, cls) {
+  const s = TS.sort, on = s && s.col === col;
+  const btn = el("button", { type: "button", class: "sortbtn", "data-col": String(col), title: "Sort by " + label }, [
+    el("span", { text: label }), el("span", { class: "arrow" + (on ? " on" : ""), "aria-hidden": "true", text: on ? (s.dir === "desc" ? "▼" : "▲") : "↕" })]);
+  btn.addEventListener("click", () => sortBy(col));
+  const th = el("th", cls ? { class: cls } : {}, [btn]);
+  th.setAttribute("aria-sort", on ? (s.dir === "desc" ? "descending" : "ascending") : "none");
+  return th;
+}
+
+function renderTable() {
+  const t = $("resTable"); t.replaceChildren();
+  const rows = sortedRows();
+  const head = el("tr", {}, [sortTh("Name", 0)]);
+  PART_NAMES.forEach((n, i) => head.appendChild(sortTh((i + 1) + " " + n, i + 1, "pc")));
+  head.append(sortTh("Overall", 7, "pc"), sortTh("Status", 8), sortTh("Submitted", 9));
+  t.appendChild(el("thead", {}, [head]));
+  const body = el("tbody");
+  rows.forEach(r => {
+    const tr = el("tr", {}, [el("td", { class: "name", text: r.name })]);
+    const nd = r.finished && r.endedEarly; // ended early: parts never checked are "not done"
+    r.parts.forEach(v => { const p = pctNum(v); tr.appendChild(el("td", { class: "pc " + (p === null && nd ? "nd" : band(p)), text: p === null ? (nd ? "not done" : "") : p + "%" })); });
+    const o = pctNum(r.overall);
+    tr.appendChild(el("td", { class: "pc " + (o === null && nd ? "nd" : band(o)), text: o === null ? (nd ? "not done" : "") : o + "%" }));
+    tr.appendChild(el("td", { class: "status" + (nd ? " ended" : r.finished ? " fin" : ""), text: nd ? "Ended early" : r.finished ? "✓ finished" : "in progress" }));
+    tr.appendChild(el("td", { text: r.submittedAt ? timeStr(r.submittedAt) : "" }));
+    body.appendChild(tr);
+  });
+  t.appendChild(body);
+  const fin = rows.filter(r => r.finished).length;
+  $("counts").textContent = rows.length + " joined · " + fin + " finished";
+  $("emptyMsg").hidden = rows.length > 0;
+}
+
+$("dlBtn").addEventListener("click", () => {
+  const rows = sortedRows();
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const header = ["Name", "Class"].concat(PART_NAMES.map((n, i) => "Part " + (i + 1) + " " + n + " (%)"), ["Overall (%)", "Status", "Time submitted"]);
+  const lines = [header.map(q).join(",")];
+  rows.forEach(r => {
+    const nd = r.finished && r.endedEarly;
+    const cells = [r.name, TS.cls].concat(r.parts.map(v => { const p = pctNum(v); return p === null ? (nd ? "not done" : "") : p; }));
+    const o = pctNum(r.overall);
+    cells.push(o === null ? (nd ? "not done" : "") : o, nd ? "Ended early" : r.finished ? "finished" : "in progress", r.submittedAt ? timeStr(r.submittedAt) : "");
+    lines.push(cells.map(q).join(","));
+  });
+  const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: TASK_TITLE + " - " + TS.cls.replace(/[\\/:*?"<>|]/g, "-") + " - " + dateStr(Date.now()) + ".csv" });
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+});
+$("printBtn").addEventListener("click", () => window.print());
+$("clearBtn").addEventListener("click", () => { $("clearConfirm").hidden = false; $("clearYes").focus(); });
+$("clearNo").addEventListener("click", () => { $("clearConfirm").hidden = true; });
+$("clearYes").addEventListener("click", () => { endClass(); });
+function endClass() {
+  $("clearConfirm").hidden = true;
+  clearTimeout(tTimer);
+  if (tPeer) { try { tPeer.destroy(); } catch (e) {} tPeer = null; }
+  if (TS) store.del(roomKey(TS.room));
+  store.del(CUR_KEY); TS = null;
+  showSetup();
+}
+
+/* =====================================================================
+   STUDENT PAGE (the task)
+   ===================================================================== */
+/* ---------- Helpers ---------- */
+const MINUS = "−";
+function el(tag, attrs = {}, kids = []) {
+  const e = tag.startsWith("svg:") ? document.createElementNS("http://www.w3.org/2000/svg", tag.slice(4)) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "text") e.textContent = v; else if (k === "html") e.innerHTML = v; else e.setAttribute(k, v);
+  }
+  kids.forEach(k => e.appendChild(k)); return e;
+}
+function fbBox(html) { return el("div", { class: "fb", html: '<div><b class="fb-h">Not quite.</b> ' + html + "</div>" }); }
+function setMark(qEl, score, max) {
+  qEl.classList.remove("ok", "bad", "part");
+  qEl.classList.add(score === max ? "ok" : score === 0 ? "bad" : "part");
+  qEl.querySelector(".q-mark").textContent = score + " / " + max;
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const clean = s => String(s || "").trim().toLowerCase().replace(/[−–—]/g, "-");
+const t24 = m => String(Math.floor(m / 60)).padStart(2, "0") + String(m % 60).padStart(2, "0");
+const T = (h, m) => h * 60 + m;
+
+// Time typed by a student -> minutes after midnight (or null). 24-hour only; "0705", "07:05", "7:05", "1515 hrs" all work.
+// Times with am/pm are only accepted when allow12 is true.
+function parseTime(s, allow12) {
+  s = clean(s).replace(/\s+/g, "").replace(/(hours|hrs|hr|h)$/, "");
+  let m = s.match(/^(\d{1,2})(?:[:.]?(\d{2}))?([ap])\.?m\.?$/);
+  if (m) {
+    if (!allow12) return null;
+    let h = +m[1]; const mi = m[2] ? +m[2] : 0;
+    if (h < 1 || h > 12 || mi > 59) return null;
+    if (h === 12) h = 0; if (m[3] === "p") h += 12;
+    return h * 60 + mi;
+  }
+  m = s.match(/^(\d{1,2})[:.](\d{2})$/) || s.match(/^(\d{1,2})(\d{2})$/);
+  if (m) { const h = +m[1], mi = +m[2]; if (h > 23 || mi > 59) return null; return h * 60 + mi; }
+  return null;
+}
+function num(s) {
+  s = clean(s).replace(/\s+/g, "").replace(/,/g, "");
+  if (!/^-?\d*\.?\d+$/.test(s)) return null;
+  return +s;
+}
+const numOK = (s, t) => { const v = num(s); return v !== null && Math.abs(v - t) < 1e-9; };
+// Fractions with or without spaces: "45/60", "45 / 60", mixed numbers "4 1/4".
+function parseFrac(s) {
+  s = clean(s).replace(/\s*\/\s*/g, "/").replace(/\s+/g, " ");
+  let m = s.match(/^(\d+)\/(\d+)$/);
+  if (m && +m[2]) return { w: 0, n: +m[1], d: +m[2] };
+  m = s.match(/^(\d+)[ -](\d+)\/(\d+)$/);
+  if (m && +m[3] && +m[2] < +m[3]) return { w: +m[1], n: +m[2], d: +m[3] };
+  return null;
+}
+const fracOK = (s, n, d) => { const f = parseFrac(s); return !!f && Math.abs(f.w + f.n / f.d - n / d) < 1e-9; };
+const simpOK = (s, n, d) => { const f = parseFrac(s); return fracOK(s, n, d) && gcd(f.n, f.d) === 1; };
+
+/* ---------- State ---------- */
+let endedEarly = false;
+let started = false, submitted = false, startTime = 0, endTime = 0;
+const checked = {};
+const isLocked = p => submitted || !!checked[p];
+const Q = [];
+const reg = item => (Q.push(item), item);
+let qn = 0;
+function qBlock(host, text, tag) {
+  const n = ++qn;
+  const q = el("div", { class: "q", html: `<div class="q-top"><span class="q-num">${n}</span><span>${text}</span>${tag ? `<span class="q-tag">${tag}</span>` : ""}<span class="q-mark"></span></div>` });
+  host.appendChild(q); return q;
+}
+function group(p, qEl, items) {
+  reg({ part: p, max: 0, mark: () => 0, answered: () => true,
+    annotate() { setMark(qEl, items.reduce((t, i) => t + i.mark(), 0), items.reduce((t, i) => t + i.max, 0)); } });
+}
+// Shows one feedback box after a set of items is marked, if any of them are wrong.
+function afterItems(p, items, host, htmlFn) {
+  reg({ part: p, max: 0, mark: () => 0, answered: () => true,
+    annotate() { if (items.some(i => i.mark() < i.max)) host.appendChild(fbBox(htmlFn())); } });
+}
+const qa = host => { const w = el("div", { class: "qa" }); host.appendChild(w); return w; };
+const qlist = host => { const w = el("div", { class: "qlist" }); host.appendChild(w); return w; };
+const ql = k => `<span class="ql">${String.fromCharCode(97 + k)})</span>`;
+const row = (host, kids) => { const r = el("div", { class: "qa-row" }, kids); host.appendChild(r); return r; };
+const txt = html => el("span", { class: "qa-text", html });
+const unit = t => el("span", { class: "unit", text: t });
+const keyBox = html => el("div", { class: "key", html });
+const tipBox = html => el("p", { class: "tip", html });
+function hTable(rows) {
+  const t = el("table", { class: "tw" });
+  rows.forEach((r, i) => { const tr = el("tr"); r.forEach(v => tr.appendChild(el(i === 0 ? "th" : "td", { html: String(v) }))); t.appendChild(tr); });
+  return el("div", { class: "tw-wrap" }, [t]);
+}
+
+/* ---------- Answer widgets ---------- */
+function choice(p, host, opts, ans, mathy) {
+  let v = null;
+  const box = el("div", { class: "chips" });
+  const btns = opts.map(o => {
+    const b = el("button", { type: "button", class: "chip" + (mathy ? " m-chip" : ""), "aria-pressed": "false", text: o });
+    b.addEventListener("click", () => { if (isLocked(p)) return; v = o; btns.forEach(([bb, vv]) => bb.setAttribute("aria-pressed", vv === v)); });
+    box.appendChild(b); return [b, o];
+  });
+  host.appendChild(box);
+  return { box, ok: () => v === ans, answered: () => v !== null,
+    annotate() { btns.forEach(([b, val]) => { if (val === ans) b.classList.add("should"); else if (val === v) b.classList.add("wrong"); }); } };
+}
+function choiceItem(p, host, opts, ans, fbHost, fbHtml, mathy) {
+  const c = choice(p, host, opts, ans, mathy);
+  return reg({ part: p, max: 1, mark: () => c.ok() ? 1 : 0, answered: c.answered, blanks: () => c.answered() ? [] : [c.box],
+    annotate(s) { c.annotate(); if (!s && fbHtml && fbHost) fbHost.appendChild(fbBox(fbHtml)); } });
+}
+function box(label, cls, ph) { return el("input", { class: "box " + (cls || ""), inputmode: cls === "time" ? "numeric" : "text", autocomplete: "off", placeholder: ph || "", "aria-label": label }); }
+function numItem(p, input, target, fbHost, fbHtml) {
+  return reg({ part: p, max: 1, mark: () => numOK(input.value, target) ? 1 : 0, answered: () => input.value.trim() !== "",
+    blanks: () => input.value.trim() === "" ? [input] : [],
+    annotate(s) { input.classList.add(s ? "okc" : "badc"); if (!s && fbHtml && fbHost) fbHost.appendChild(fbBox(fbHtml)); } });
+}
+// A 24-hour time answer. strict = no am/pm accepted (used in Part 1 where the skill is writing 24-hour time).
+function timeItem(p, input, target, fbHost, fbHtml, strict) {
+  return reg({ part: p, max: 1, mark: () => parseTime(input.value, !strict) === target ? 1 : 0, answered: () => input.value.trim() !== "",
+    blanks: () => input.value.trim() === "" ? [input] : [],
+    annotate(s) { input.classList.add(s ? "okc" : "badc"); if (!s && fbHtml && fbHost) fbHost.appendChild(fbBox(fbHtml)); } });
+}
+// Hours and minutes boxes together: one mark when both are right.
+function durRow(host, lead, label) {
+  const h = box(label + " hours", "", "h"), m = box(label + " minutes", "", "min");
+  row(host, [txt(lead), h, unit("h"), m, unit("min")]);
+  return [h, m];
+}
+function durItem(p, h, m, H, M, fbHost, fbHtml) {
+  const ok = () => numOK(h.value, H) && numOK(m.value, M);
+  return reg({ part: p, max: 1, mark: () => ok() ? 1 : 0, answered: () => h.value.trim() !== "" && m.value.trim() !== "",
+    blanks: () => [h, m].filter(i => i.value.trim() === ""),
+    annotate(s) { [h, m].forEach(i => i.classList.add(s ? "okc" : "badc")); if (!s && fbHost && fbHtml) fbHost.appendChild(fbBox(fbHtml)); } });
+}
+// Fraction of an hour: first box any equal fraction, second box in simplest form. Two marks.
+function fracPair(p, host, lead, n, d, fbHtml) {
+  const a = box(lead + ": fraction", "frac", "?/?"), b = box(lead + ": simplest form", "frac", "simplest");
+  row(host, [txt(lead + " ="), a, el("span", { class: "unit", text: "=" }), b, unit("of an hour")]);
+  const g = gcd(n, d);
+  const ia = reg({ part: p, max: 1, mark: () => fracOK(a.value, n, d) ? 1 : 0, answered: () => a.value.trim() !== "", blanks: () => a.value.trim() ? [] : [a],
+    annotate(s) { a.classList.add(s ? "okc" : "badc"); } });
+  const ib = reg({ part: p, max: 1, mark: () => simpOK(b.value, n, d) ? 1 : 0, answered: () => b.value.trim() !== "", blanks: () => b.value.trim() ? [] : [b],
+    annotate(s) {
+      b.classList.add(s ? "okc" : "badc");
+      const simp = `To simplify, divide the top and bottom by ${g}: <b>${n}/${d} = ${n / g}/${d / g}</b>.`;
+      if (!ia.mark()) host.appendChild(fbBox(fbHtml + (s ? "" : " " + simp)));
+      else if (!s) host.appendChild(fbBox("Your first fraction is right. " + simp));
+    } });
+  return [ia, ib];
+}
+// Tap every option that applies. Two marks, minus one for each wrong choice or missed option.
+function multiItem(p, host, opts, ans, fbHtml) {
+  const chosen = new Set();
+  const chips = el("div", { class: "chips" });
+  opts.forEach(o => {
+    const b = el("button", { type: "button", class: "chip", "aria-pressed": "false", text: o });
+    b.addEventListener("click", () => { if (isLocked(p)) return; chosen.has(o) ? chosen.delete(o) : chosen.add(o); b.setAttribute("aria-pressed", chosen.has(o)); });
+    chips.appendChild(b);
+  });
+  host.appendChild(chips);
+  const errors = () => opts.filter(o => chosen.has(o) !== ans.includes(o)).length;
+  return reg({ part: p, max: 2, mark: () => Math.max(0, 2 - errors()), answered: () => chosen.size > 0, blanks: () => chosen.size ? [] : [chips],
+    annotate(s) {
+      chips.classList.add("marked");
+      [...chips.children].forEach(b => { if (ans.includes(b.textContent)) b.classList.add("should"); else if (chosen.has(b.textContent)) b.classList.add("wrong"); });
+      if (s < 2) host.appendChild(fbBox(fbHtml + " The green outlines show the right answers."));
+    } });
+}
+
+/* ---------- Australia time zone map (schematic, standard time) ---------- */
+function auMap() {
+  const svg = el("svg:svg", { viewBox: "0 0 460 372", class: "map", role: "img", "aria-label": "Schematic map of Australia's time zones in winter. WA is UTC+8. NT and SA are UTC+9:30. QLD, NSW, ACT, VIC and TAS are UTC+10." });
+  const S = [
+    ["z1", "14,72 100,42 170,34 170,300 112,318 44,302 14,242", "WA", 92, 180],
+    ["z2", "170,34 274,34 274,176 170,176", "NT", 222, 120],
+    ["z2", "170,176 290,176 290,314 252,300 204,290 170,300", "SA", 226, 236],
+    ["z3", "274,34 330,10 362,44 402,112 446,170 446,200 290,200 290,176 274,176", "QLD", 362, 142],
+    ["z3", "290,200 446,200 434,258 404,282 290,282", "NSW", 352, 246],
+    ["z3", "290,282 404,282 384,308 334,318 290,314", "VIC", 370, 303],
+    ["z3", "330,334 374,334 368,362 340,362", "TAS", 400, 352]];
+  S.forEach(([z, pts, n]) => svg.appendChild(el("svg:polygon", { points: pts, class: "st " + z, "data-st": n })));
+  S.forEach(([, , n, x, y]) => svg.appendChild(el("svg:text", { x, y, class: "sn", text: n, "data-st": n })));
+  [["Perth", 40, 252, 8, 18], ["Darwin", 206, 54, 9, 4], ["Adelaide", 262, 284, -62, 22], ["Brisbane", 432, 186, -60, -6], ["Sydney", 424, 244, -50, -8], ["Melbourne", 334, 306, -31, 24], ["Hobart", 354, 354, -48, 4]]
+    .forEach(([n, x, y, dx, dy]) => { svg.appendChild(el("svg:circle", { cx: x, cy: y, r: 4.5, class: "cd" })); svg.appendChild(el("svg:text", { x: x + dx, y: y + dy, class: "cn", text: n })); });
+  const legend = el("div", { class: "legend", html: '<span><i style="background:var(--z1)"></i>UTC+8</span><span><i style="background:var(--z2)"></i>UTC+9:30</span><span><i style="background:var(--z3)"></i>UTC+10</span>' });
+  return el("div", { style: "display:grid;gap:8px;min-width:0" }, [svg, legend, el("p", { class: "status", text: "Standard time (winter). Not to scale." })]);
+}
+
+/* ---------- UTC number line: tap a city, then tap the line ---------- */
+function utcLine(p, host, cities) {
+  const X0 = 34, X1 = 566, MIN = -10, MAX = 12, Y = 92;
+  const sx = o => X0 + (o - MIN) / (MAX - MIN) * (X1 - X0);
+  const lab = o => o === 0 ? "0" : (o > 0 ? "+" : MINUS) + Math.abs(o);
+  const place = cities.map(() => null);
+  let sel = 0, marked = false, msg = "";
+  const chips = el("div", { class: "chips" });
+  const btns = cities.map((c, i) => {
+    const b = el("button", { type: "button", class: "chip city" });
+    b.addEventListener("click", () => { if (isLocked(p)) return; sel = i; msg = ""; render(); });
+    chips.appendChild(b); return b;
+  });
+  const svg = el("svg:svg", { viewBox: "0 0 600 140", class: "plot tap", role: "img", "aria-label": "UTC number line from minus 10 to plus 12" });
+  svg.appendChild(el("svg:rect", { x: 0, y: 0, width: 600, height: 140, class: "pbg" }));
+  svg.appendChild(el("svg:line", { x1: X0 - 12, y1: Y, x2: X1 + 12, y2: Y, class: "ax" }));
+  for (let o = MIN; o <= MAX; o++) {
+    const x = sx(o), big = o % 2 === 0;
+    svg.appendChild(el("svg:line", { x1: x, y1: Y - (big ? 9 : 5), x2: x, y2: Y + (big ? 9 : 5), class: "ax" }));
+    if (big) svg.appendChild(el("svg:text", { x, y: Y + 34, class: "tk2", "text-anchor": "middle", text: lab(o) }));
+  }
+  const marks = el("svg:g"); svg.appendChild(marks);
+  svg.addEventListener("click", e => {
+    if (isLocked(p)) return;
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const o = clamp(Math.round(MIN + (q.x - X0) / (X1 - X0) * (MAX - MIN)), MIN, MAX);
+    if (sel === null) { msg = "Tap a city button first, then tap the line."; render(); return; }
+    place[sel] = o; msg = "";
+    const next = place.findIndex(v => v === null); sel = next >= 0 ? next : null;
+    render();
+  });
+  const lbox = el("div", { class: "line-box" }, [svg]);
+  const status = el("p", { class: "status", "aria-live": "polite" });
+  host.append(chips, lbox, status);
+  function render() {
+    btns.forEach((b, i) => { b.textContent = cities[i].name + ": " + (place[i] === null ? "not placed" : "UTC" + (place[i] === 0 ? "+0" : lab(place[i]))); b.setAttribute("aria-pressed", sel === i); });
+    marks.replaceChildren();
+    const stack = {};
+    if (marked) cities.forEach(c => { if (place[cities.indexOf(c)] !== c.ans) { marks.appendChild(el("svg:circle", { cx: sx(c.ans), cy: Y, r: 15, class: "ring" })); marks.appendChild(el("svg:text", { x: sx(c.ans), y: Y + 58, class: "ringt", text: c.letter })); } });
+    cities.forEach((c, i) => {
+      if (place[i] === null) return;
+      const k = stack[place[i]] = (stack[place[i]] || 0) + 1;
+      const g = el("svg:g", { class: "um" + (marked ? (place[i] === c.ans ? " okc" : " badc") : ""), transform: `translate(${sx(place[i])},${Y - 8 - k * 26})` });
+      g.append(el("svg:circle", { r: 13 }), el("svg:text", { y: 6, text: c.letter }));
+      marks.appendChild(g);
+    });
+    status.textContent = msg || (marked ? "" : sel === null ? "All cities placed. Tap a city button to move it." : `Now tap the line where ${cities[sel].name} goes.`);
+  }
+  render();
+  return cities.map((c, i) => reg({ part: p, max: 1, mark: () => place[i] === c.ans ? 1 : 0, answered: () => place[i] !== null,
+    blanks: () => place[i] === null ? [lbox] : [],
+    annotate(s) {
+      marked = true; sel = null; render();
+      btns[i].classList.add(s ? "should" : "wrong");
+      if (!s) host.appendChild(fbBox(c.fb));
+    } }));
+}
+
+/* ---------- More interactives ---------- */
+// Match pairs: tap a left item, then its partner on the right. One mark per correct pair.
+function matchItem(p, host, left, right, ans, fbHtml) {
+  const pair = left.map(() => null); let sel = 0, marked = false;
+  const L = String.fromCharCode;
+  const wrap = el("div", { class: "match" });
+  const cl = el("div", { class: "mcol" }, [el("h3", { text: "12-hour" })]);
+  const cr = el("div", { class: "mcol" }, [el("h3", { text: "24-hour" })]);
+  const lb = left.map((t, i) => { const b = el("button", { type: "button", class: "chip" }); b.addEventListener("click", () => { if (isLocked(p)) return; sel = i; render(); }); cl.appendChild(b); return b; });
+  const rb = right.map((t, j) => { const b = el("button", { type: "button", class: "chip m-chip" }); b.addEventListener("click", () => {
+    if (isLocked(p) || sel === null) return;
+    pair.forEach((v, k) => { if (v === j) pair[k] = null; }); pair[sel] = j;
+    const nx = pair.findIndex(v => v === null); sel = nx >= 0 ? nx : null; render(); }); cr.appendChild(b); return b; });
+  wrap.append(cl, cr); host.appendChild(wrap);
+  const status = el("p", { class: "status", "aria-live": "polite" }); host.appendChild(status);
+  function render() {
+    lb.forEach((b, i) => { b.innerHTML = left[i] + `<span class="bdg">${L(65 + i)}</span>`; b.setAttribute("aria-pressed", sel === i); });
+    rb.forEach((b, j) => { const k = pair.indexOf(j); b.innerHTML = right[j] + (k >= 0 ? `<span class="bdg">${L(65 + k)}</span>` : ""); });
+    status.textContent = marked ? "" : sel === null ? "All matched. Tap a 12-hour time to change its match." : `Now tap the 24-hour time that matches ${left[sel]}.`;
+  }
+  render();
+  const items = left.map((t, i) => reg({ part: p, max: 1, mark: () => pair[i] === ans[i] ? 1 : 0, answered: () => pair[i] !== null,
+    blanks: () => pair[i] === null ? [wrap] : [],
+    annotate(s) { marked = true; sel = null; render(); lb[i].classList.add(s ? "okc" : "badc"); if (pair[i] !== null) rb[pair[i]].classList.add(s ? "okc" : "badc"); } }));
+  afterItems(p, items, host, () => fbHtml);
+  return items;
+}
+
+// Analogue clock: set the hands with buttons or a slider. One mark for the time.
+function clockItem(p, host, target, fbHtml) {
+  let m = 0, touched = false;
+  const C = 95, svg = el("svg:svg", { viewBox: "0 0 190 190", class: "clock", role: "img", "aria-label": "Analogue clock" });
+  svg.appendChild(el("svg:circle", { cx: C, cy: C, r: 88, class: "face" }));
+  for (let i = 0; i < 60; i++) { const a = i * 6 * Math.PI / 180, r1 = i % 5 ? 82 : 76; svg.appendChild(el("svg:line", { x1: C + r1 * Math.sin(a), y1: C - r1 * Math.cos(a), x2: C + 87 * Math.sin(a), y2: C - 87 * Math.cos(a), class: "tk", "stroke-width": i % 5 ? 1 : 2.5 })); }
+  for (let n = 1; n <= 12; n++) { const a = n * 30 * Math.PI / 180; svg.appendChild(el("svg:text", { x: C + 63 * Math.sin(a), y: C - 63 * Math.cos(a), class: "num", text: n })); }
+  const ghost = el("svg:g", { class: "ghost" });
+  const hh = el("svg:line", { x1: C, y1: C, x2: C, y2: C - 45, class: "hh" });
+  const mh = el("svg:line", { x1: C, y1: C, x2: C, y2: C - 72, class: "mh" });
+  svg.append(ghost, hh, mh, el("svg:circle", { cx: C, cy: C, r: 5, class: "hub" }));
+  const rng = el("input", { type: "range", class: "rng", min: 0, max: 715, step: 5, value: 0, "aria-label": "Clock time" });
+  const btn = (t, d) => { const b = el("button", { type: "button", class: "btn sm", text: t }); b.addEventListener("click", () => { if (isLocked(p)) return; set(m + d); }); return b; };
+  const ctr = el("div", { class: "ctrls" }, [el("div", { class: "btn-row" }, [btn("− 1 h", -60), btn("− 5 min", -5), btn("+ 5 min", 5), btn("+ 1 h", 60)]), rng]);
+  const box = el("div", { class: "clock-box" }, [svg]);
+  host.appendChild(el("div", { class: "clock-wrap" }, [box, ctr]));
+  rng.addEventListener("input", () => { if (isLocked(p)) return; set(+rng.value); });
+  const rot = (g, deg) => g.setAttribute("transform", `rotate(${deg} ${C} ${C})`);
+  function set(v) { m = ((v % 720) + 720) % 720; touched = true; rng.value = m; draw(); if (started) updateNav(); }
+  function draw() { rot(hh, m / 2); rot(mh, (m % 60) * 6); }
+  draw();
+  return reg({ part: p, max: 1, mark: () => touched && m === target ? 1 : 0, answered: () => touched, blanks: () => touched ? [] : [box],
+    annotate(s) {
+      rng.disabled = true;
+      if (!s) {
+        const gh = el("svg:line", { x1: C, y1: C, x2: C, y2: C - 45, "stroke-width": 7 }), gm = el("svg:line", { x1: C, y1: C, x2: C, y2: C - 72, "stroke-width": 4 });
+        rot(gh, target / 2); rot(gm, (target % 60) * 6); ghost.append(gh, gm);
+        host.appendChild(fbBox(fbHtml + " The green dashed hands show the correct time."));
+      }
+    } });
+}
+
+// Tap states on the map. Two marks, minus one for each wrong or missed state.
+function mapTapItem(p, host, ans, fbHtml) {
+  const m = auMap(); host.appendChild(m);
+  const chosen = new Set();
+  const polys = [...m.querySelectorAll("polygon[data-st]")];
+  const status = el("p", { class: "status", "aria-live": "polite" }); host.appendChild(status);
+  const names = polys.map(x => x.dataset.st);
+  const render = () => { polys.forEach(x => x.classList.toggle("sel", chosen.has(x.dataset.st))); status.textContent = chosen.size ? "Selected: " + names.filter(n => chosen.has(n)).join(", ") : "Tap a state to select it. Tap it again to unselect."; };
+  m.querySelectorAll("[data-st]").forEach(x => { x.classList.add("tap");
+    if (x.tagName === "polygon") { x.setAttribute("tabindex", "0"); x.setAttribute("role", "button"); x.setAttribute("aria-label", x.dataset.st); }
+    const go = () => { if (isLocked(p)) return; const n = x.dataset.st; chosen.has(n) ? chosen.delete(n) : chosen.add(n); render(); if (started) updateNav(); };
+    x.addEventListener("click", go); x.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); });
+  render();
+  const svg = m.querySelector("svg");
+  const errors = () => names.filter(n => chosen.has(n) !== ans.includes(n)).length;
+  return reg({ part: p, max: 2, mark: () => Math.max(0, 2 - errors()), answered: () => chosen.size > 0, blanks: () => chosen.size ? [] : [svg],
+    annotate(s) {
+      polys.forEach(x => { x.classList.remove("sel"); const n = x.dataset.st; if (ans.includes(n)) x.classList.add("okc"); else if (chosen.has(n)) x.classList.add("badc"); });
+      status.textContent = "Green outline = correct states. Red dashed outline = chosen but not correct.";
+      if (s < 2) host.appendChild(fbBox(fbHtml));
+    } });
+}
+
+// Set a 24-hour time with a slider in 15-minute steps. One mark.
+function sliderItem(p, host, label, target, fbHtml) {
+  let v = 720, touched = false;
+  const out = el("div", { class: "readout", "aria-live": "polite" });
+  const rng = el("input", { type: "range", class: "rng", min: 0, max: 1425, step: 15, value: v, "aria-label": label });
+  const btn = (t, d) => { const b = el("button", { type: "button", class: "btn sm", text: t }); b.addEventListener("click", () => { if (isLocked(p)) return; set(v + d); }); return b; };
+  const box = el("div", { class: "slider-box" }, [el("div", { class: "status", text: label }), out, rng, el("div", { class: "btn-row" }, [btn("− 1 h", -60), btn("− 15 min", -15), btn("+ 15 min", 15), btn("+ 1 h", 60)])]);
+  host.appendChild(box);
+  rng.addEventListener("input", () => { if (isLocked(p)) return; set(+rng.value); });
+  function set(x) { v = ((x % 1440) + 1440) % 1440; touched = true; rng.value = v; out.textContent = t24(v); if (started) updateNav(); }
+  out.textContent = t24(v);
+  return reg({ part: p, max: 1, mark: () => touched && v === target ? 1 : 0, answered: () => touched, blanks: () => touched ? [] : [box],
+    annotate(s) { rng.disabled = true; out.style.color = s ? "var(--ok)" : "var(--bad)"; if (!s) host.appendChild(fbBox(fbHtml)); } });
+}
+
+// Put items in order by tapping them. Two marks if all right, one mark if at least 3 are in the right place.
+function orderItem(p, host, opts, ans, fbHtml) {
+  const seq = [];
+  const pool = el("div", { class: "chips" });
+  const pb = opts.map(o => { const b = el("button", { type: "button", class: "chip", text: o }); b.addEventListener("click", () => { if (isLocked(p) || seq.includes(o)) return; seq.push(o); render(); }); pool.appendChild(b); return b; });
+  const slots = el("div", { class: "slots" });
+  const sb = opts.map((_, i) => { const b = el("button", { type: "button", class: "slot" }); b.addEventListener("click", () => { if (isLocked(p) || !seq[i]) return; seq.splice(i, 1); render(); }); slots.appendChild(b); return b; });
+  host.append(el("p", { class: "status", text: "Tap the cities in order. Tap a numbered box to take a city out." }), pool, slots);
+  function render() {
+    pb.forEach((b, i) => b.classList.toggle("used", seq.includes(opts[i])));
+    sb.forEach((b, i) => { b.innerHTML = `<b>${i + 1}</b>` + (seq[i] || "…"); b.classList.toggle("filled", !!seq[i]); });
+    if (started) updateNav();
+  }
+  render();
+  const right = () => ans.filter((a, i) => seq[i] === a).length;
+  return reg({ part: p, max: 2, mark: () => right() === ans.length ? 2 : right() >= 3 ? 1 : 0, answered: () => seq.length === opts.length,
+    blanks: () => seq.length === opts.length ? [] : [slots],
+    annotate(s) { sb.forEach((b, i) => b.classList.add(seq[i] === ans[i] ? "okc" : "badc")); if (s < 2) host.appendChild(fbBox(fbHtml)); } });
+}
+
+/* ---------- Parts ---------- */
+const PARTS = [
+  { name: "12-hour and 24-hour time", eyebrow: "Telling the time two ways" },
+  { name: "Time zones in Australia", eyebrow: "Map · daylight saving" },
+  { name: "World time zones and UTC", eyebrow: "World clock · ahead or behind" },
+  { name: "Calculating with UTC", eyebrow: "Different cities, different days" },
+  { name: "Durations across time zones", eyebrow: "Flights · phone calls · sport" },
+  { name: "Real world: flying to London", eyebrow: "Putting it all together" }
+];
+function partPanel(p) {
+  const P = PARTS[p - 1];
+  $("partsList").appendChild(el("li", { text: P.name }));
+  const sec = el("section", { id: "s-" + p, class: "screen", hidden: "" });
+  const panel = el("div", { class: "panel" });
+  panel.appendChild(el("div", { class: "panel-head", html: `<span class="eyebrow">Part ${p} of ${PARTS.length} · ${P.eyebrow}</span><h2>${P.name}</h2>` }));
+  sec.appendChild(panel); $("partHost").appendChild(sec);
+  return panel;
+}
+function finishPanel(p, panel) {
+  panel.appendChild(el("div", { class: "part-result", id: "res-" + p, hidden: "" }));
+  const firstQ = panel.querySelector(".q"); if (firstQ) firstQ.style.cssText = "border-top:0;padding-top:0";
+}
+
+/* ===== PART 1: 12-hour and 24-hour time ===== */
+(() => {
+  const p = 1, panel = partPanel(p);
+  panel.appendChild(keyBox("<b>24-hour time</b> always has four digits. For pm times, add 12 to the hour (3:15 pm → 1515). The hour after midnight is 00 (12:30 am → 0030). 12 noon is 1200."));
+  const q1 = qBlock(panel, "Write each time in 24-hour time.", "Type");
+  q1.appendChild(tipBox("Type four digits, for example 0705 or 07:05. Do not type am or pm."));
+  const L1 = qlist(q1);
+  const T1 = [
+    ["7:05 am", T(7, 5), "Morning times keep the same hour. Add a 0 at the front to make four digits: 7:05 am = <b>0705</b>."],
+    ["quarter past 3 in the afternoon", T(15, 15), "Quarter past 3 is 3:15. It is pm, so add 12 to the hour: 3 + 12 = 15. The answer is <b>1515</b>."],
+    ["9:40 pm", T(21, 40), "It is pm, so add 12 to the hour: 9 + 12 = 21. The answer is <b>2140</b>."],
+    ["12:30 am (half past midnight)", T(0, 30), "The hour after midnight is 00, so 12:30 am = <b>0030</b>."],
+    ["twenty to eleven at night", T(22, 40), "Twenty to eleven is 20 minutes before 11:00, which is 10:40. At night is pm: 10 + 12 = 22. The answer is <b>2240</b>."]];
+  const i1 = T1.map(([t, v, why], k) => { const w = qa(L1); const inp = box(t + " in 24-hour time", "time", "0000"); row(w, [txt(ql(k) + t + " ="), inp]); return timeItem(p, inp, v, w, why, true); });
+  group(p, q1, i1);
+
+  const q2 = qBlock(panel, "Choose the 12-hour time for each 24-hour time.", "Tap to choose");
+  const C2 = el("div", { class: "cards" }); q2.appendChild(C2);
+  const T2 = [
+    ["0045", ["12:45 am", "12:45 pm", "0:45 pm"], "12:45 am", "The hour 00 is the hour after midnight, so 0045 = <b>12:45 am</b>."],
+    ["1800", ["6:00 am", "6:00 pm", "8:00 pm"], "6:00 pm", "18 − 12 = 6, and it is after noon, so 1800 = <b>6:00 pm</b>."],
+    ["1230", ["12:30 am", "12:30 pm", "0:30 pm"], "12:30 pm", "1230 is half an hour after midday, so it is <b>12:30 pm</b>."],
+    ["2359", ["11:59 am", "11:59 pm", "1:59 pm"], "11:59 pm", "23 − 12 = 11, so 2359 = <b>11:59 pm</b>, one minute before midnight."]];
+  const i2 = T2.map(([t, opts, ans, why], k) => { const c = el("div", { class: "card" }, [el("h3", { html: `${String.fromCharCode(97 + k)}) <span class="m">${t}</span>` })]); C2.appendChild(c); return choiceItem(p, c, opts, ans, c, why); });
+  group(p, q2, i2);
+
+  const qm = qBlock(panel, "Match each 12-hour time to its 24-hour time.", "Tap to match");
+  const im = matchItem(p, qm, ["2:30 pm", "12:05 am", "11:15 am", "8:50 pm"], ["2050", "1430", "0005", "1115"], [1, 2, 3, 0],
+    "Correct matches: 2:30 pm = <b>1430</b> (2 + 12 = 14), 12:05 am = <b>0005</b> (the hour after midnight is 00), 11:15 am = <b>1115</b> (morning stays the same), 8:50 pm = <b>2050</b> (8 + 12 = 20).");
+  group(p, qm, im);
+
+  const q3 = qBlock(panel, "Which of these means the same as <span class='m'>1945</span>?", "Tap to choose");
+  const i3 = choiceItem(p, q3, ["quarter to eight in the evening", "quarter past seven in the evening", "quarter to eight in the morning"], "quarter to eight in the evening", q3,
+    "1945 is 19 − 12 = 7:45 pm. 7:45 is 15 minutes before 8:00, so it is <b>quarter to eight in the evening</b>.");
+  group(p, q3, [i3]);
+
+  const qc = qBlock(panel, "A bus leaves at <span class='m'>1605</span>. Set the clock to show this time, then choose am or pm.", "Set the clock");
+  const ic = clockItem(p, qc, T(4, 5), "1605 is 16 − 12 = 4, so the clock shows <b>4:05</b>: the hour hand just past 4 and the minute hand on the 1.");
+  const ap = qa(qc); ap.appendChild(txt("am or pm?"));
+  const iap = choiceItem(p, ap, ["am", "pm"], "pm", ap, "1605 is after 1200 (midday), so it is <b>pm</b>.");
+  group(p, qc, [ic, iap]);
+  finishPanel(p, panel);
+})();
+
+/* ===== PART 2: time zones in Australia ===== */
+(() => {
+  const p = 2, panel = partPanel(p);
+  const q1 = qBlock(panel, "Use the map. In winter, how far <b>ahead of Perth</b> is each city?", "Read the map");
+  const right = el("div", { class: "qlist" });
+  q1.appendChild(el("div", { class: "map-row" }, [auMap(), right]));
+  const D = [["Darwin", 1, 30, "Darwin is UTC+9:30 and Perth is UTC+8. 9:30 − 8 = <b>1 h 30 min</b> ahead."],
+    ["Brisbane", 2, 0, "Brisbane is UTC+10 and Perth is UTC+8. 10 − 8 = <b>2 h 0 min</b> ahead."],
+    ["Adelaide", 1, 30, "Adelaide is UTC+9:30 and Perth is UTC+8. 9:30 − 8 = <b>1 h 30 min</b> ahead."]];
+  const i1 = D.map(([c, H, M, why], k) => { const w = qa(right); const [h, m] = durRow(w, ql(k) + c + ":", c + " ahead of Perth"); return durItem(p, h, m, H, M, w, why); });
+  group(p, q1, i1);
+
+  const q2 = qBlock(panel, "It is <b>0915</b> in Perth on a winter morning. What time is it in Sydney?", "With steps");
+  const L2 = qlist(q2);
+  const s1 = qa(L2); const d1 = box("Hours Sydney is ahead"); row(s1, [txt("<b>Step 1.</b> Sydney is"), d1, unit("hours ahead of Perth.")]);
+  const s2 = qa(L2); s2.appendChild(txt("<b>Step 2.</b> To get the Sydney time, do you add or subtract?"));
+  const s3 = qa(L2); const t3 = box("Sydney time", "time", "0000"); row(s3, [txt("<b>Step 3.</b> The time in Sydney is"), t3]);
+  const i2 = [numItem(p, d1, 2, s1, "Sydney is UTC+10 and Perth is UTC+8: 10 − 8 = <b>2</b> hours."),
+    choiceItem(p, s2, ["Add 2 hours", "Subtract 2 hours"], "Add 2 hours", s2, "Sydney is <b>ahead</b> of Perth, so you <b>add</b>."),
+    timeItem(p, t3, T(11, 15), s3, "0915 + 2 hours = <b>1115</b>.")];
+  group(p, q2, i2);
+
+  const q3 = qBlock(panel, "In summer, some states use <b>daylight saving</b>: they move their clocks forward 1 hour. Tap every state or territory that uses daylight saving.", "Tap all that apply");
+  const i3 = multiItem(p, q3, ["WA", "NT", "SA", "QLD", "NSW", "ACT", "VIC", "TAS"], ["SA", "NSW", "ACT", "VIC", "TAS"],
+    "<b>SA, NSW, ACT, VIC and TAS</b> use daylight saving, from early October to early April. WA, NT and QLD stay on the same time all year.");
+  group(p, q3, [i3]);
+
+  const qt = qBlock(panel, "It is January, so daylight saving is on. Tap every state on the map that is <b>3 hours ahead</b> of Perth.", "Tap the map");
+  qt.appendChild(tipBox("The map colours show winter time. In summer, the daylight saving states move forward 1 hour."));
+  const it = mapTapItem(p, qt, ["NSW", "VIC", "TAS"],
+    "<b>NSW, VIC and TAS</b> are UTC+10 + 1 = UTC+11 in summer, which is 11 − 8 = 3 hours ahead of Perth. QLD has no daylight saving, so it stays 2 hours ahead. SA becomes UTC+10:30, which is 2 h 30 min ahead. NT stays 1 h 30 min ahead.");
+  group(p, qt, [it]);
+
+  const q4 = qBlock(panel, "It is <b>1 pm</b> in Perth on a day in January (daylight saving time). Write the time in each city in 24-hour time.", "No steps");
+  q4.appendChild(tipBox("Start by changing 1 pm to 24-hour time. Then think: does this city use daylight saving?"));
+  const L4 = qlist(q4);
+  const C4 = [["Sydney", T(16, 0), "1 pm = 1300. NSW uses daylight saving, so Sydney is UTC+10 + 1 = UTC+11. That is 11 − 8 = 3 hours ahead of Perth. 1300 + 3 h = <b>1600</b>."],
+    ["Brisbane", T(15, 0), "1 pm = 1300. Queensland does <b>not</b> use daylight saving, so Brisbane stays UTC+10, 2 hours ahead. 1300 + 2 h = <b>1500</b>."],
+    ["Adelaide", T(15, 30), "1 pm = 1300. SA uses daylight saving, so Adelaide is UTC+9:30 + 1 = UTC+10:30. That is 2 h 30 min ahead of Perth. 1300 + 2 h 30 min = <b>1530</b>."]];
+  const i4 = C4.map(([c, v, why], k) => { const w = qa(L4); const t = box(c + " time", "time", "0000"); row(w, [txt(ql(k) + c + ":"), t]); return timeItem(p, t, v, w, why); });
+  group(p, q4, i4);
+  finishPanel(p, panel);
+})();
+
+/* ===== PART 3: world time zones and UTC ===== */
+(() => {
+  const p = 3, panel = partPanel(p);
+  const q1 = qBlock(panel, "A world clock shows these times when it is <b>1200 UTC</b>. Work out each city's UTC offset, then place it on the number line.", "Tap to place");
+  q1.appendChild(el("div", { class: "ctx" }, [hTable([["City", "World clock"], ["Vancouver", "0400"], ["Toronto", "0700"], ["London", "1200"], ["Beijing", "2000"], ["Suva (Fiji)", "0000 next day"]]),
+    el("p", { class: "status", text: "All cities are on standard time (no daylight saving)." })]));
+  q1.appendChild(tipBox("Compare each city's time with 1200. Example: a city showing 1500 is 3 hours <b>after</b> UTC, so it is UTC+3."));
+  const i1 = utcLine(p, q1, [
+    { name: "Vancouver", letter: "V", ans: -8, fb: "<b>Vancouver</b>: 0400 is 8 hours before 1200, so it is <b>UTC−8</b>." },
+    { name: "Toronto", letter: "T", ans: -5, fb: "<b>Toronto</b>: 0700 is 5 hours before 1200, so it is <b>UTC−5</b>." },
+    { name: "London", letter: "L", ans: 0, fb: "<b>London</b>: 1200 is the same as UTC, so it is <b>UTC+0</b>." },
+    { name: "Beijing", letter: "B", ans: 8, fb: "<b>Beijing</b>: 2000 is 8 hours after 1200, so it is <b>UTC+8</b>." },
+    { name: "Suva", letter: "S", ans: 12, fb: "<b>Suva</b>: 0000 the next day is 12 hours after 1200, so it is <b>UTC+12</b>." }]);
+  group(p, q1, i1);
+
+  const q2 = qBlock(panel, "Perth is UTC+8. Is each city ahead of Perth, behind Perth, or on the same time?", "Tap to choose");
+  const C2 = el("div", { class: "cards" }); q2.appendChild(C2);
+  const A = ["Ahead of Perth", "Behind Perth", "Same as Perth"];
+  const W2 = [["Toronto (UTC−5)", A[1], "−5 is smaller than +8, so Toronto is <b>behind</b> Perth (13 hours behind)."],
+    ["Suva (UTC+12)", A[0], "+12 is bigger than +8, so Suva is <b>ahead</b> of Perth (4 hours ahead)."],
+    ["Beijing (UTC+8)", A[2], "Beijing and Perth are both UTC+8, so they have the <b>same</b> time."],
+    ["London (UTC+0)", A[1], "0 is smaller than +8, so London is <b>behind</b> Perth (8 hours behind)."]];
+  const i2 = W2.map(([c, ans, why]) => { const card = el("div", { class: "card" }, [el("h3", { text: c })]); C2.appendChild(card); return choiceItem(p, card, A, ans, card, why); });
+  group(p, q2, i2);
+
+  const qs = qBlock(panel, "In December, a friend in London (UTC+0) wants to video call you at <b>0900 London time</b>. Use the slider to set the time in Perth for the call.", "Use the slider");
+  const is = sliderItem(p, qs, "Perth time (UTC+8)", T(17, 0), "Perth is 8 − 0 = 8 hours ahead of London, so add 8 hours: 0900 + 8 h = <b>1700</b> in Perth.");
+  group(p, qs, [is]);
+
+  const q3 = qBlock(panel, "It is <b>1600 on Tuesday</b> in Perth (UTC+8). What is the time and day in Toronto (UTC−5)?", "With steps");
+  const L3 = qlist(q3);
+  const s1 = qa(L3); const d1 = box("Time difference in hours"); row(s1, [txt("<b>Step 1.</b> Time difference = 8 − (−5) ="), d1, unit("hours")]);
+  const s2 = qa(L3); s2.appendChild(txt("<b>Step 2.</b> Toronto is"));
+  const s3 = qa(L3); const t3 = box("Toronto time", "time", "0000"); row(s3, [txt("<b>Step 3.</b> Time in Toronto:"), t3]);
+  const s4 = qa(L3); s4.appendChild(txt("<b>Step 4.</b> Day in Toronto:"));
+  const i3 = [numItem(p, d1, 13, s1, "8 − (−5) = 8 + 5 = <b>13</b> hours. Subtracting a negative is the same as adding."),
+    choiceItem(p, s2, ["ahead of Perth, so add", "behind Perth, so subtract"], "behind Perth, so subtract", s2, "−5 is smaller than +8, so Toronto is <b>behind</b>: subtract."),
+    timeItem(p, t3, T(3, 0), s3, "1600 − 13 h = <b>0300</b>."),
+    choiceItem(p, s4, ["Monday", "Tuesday", "Wednesday"], "Tuesday", s4, "1600 − 13 h = 0300. That is still after midnight, so it is the same day: <b>Tuesday</b>.")];
+  group(p, q3, i3);
+  finishPanel(p, panel);
+})();
+
+/* ===== PART 4: calculating with UTC ===== */
+(() => {
+  const p = 4, panel = partPanel(p);
+  panel.appendChild(keyBox("<b>Using UTC:</b> time difference = bigger offset − smaller offset. Going to a city with a bigger offset, <b>add</b>. Going to a smaller offset, <b>subtract</b>. Check whether you passed midnight."));
+  const q1 = qBlock(panel, "It is <b>1430</b> in Beijing (UTC+8). What time is it in Suva (UTC+12)?", "No steps");
+  const w1 = qa(q1); const t1 = box("Suva time", "time", "0000"); row(w1, [txt("Suva:"), t1]);
+  const i1 = timeItem(p, t1, T(18, 30), w1, "12 − 8 = 4 hours. Suva has the bigger offset, so add: 1430 + 4 h = <b>1830</b>.");
+  group(p, q1, [i1]);
+
+  const q2 = qBlock(panel, "It is <b>1900 on Monday</b> in Vancouver (UTC−8). What is the time and day in Perth (UTC+8)?", "No steps");
+  const w2 = qa(q2); const t2 = box("Perth time", "time", "0000"); row(w2, [txt("Perth time:"), t2]);
+  const w2b = qa(q2); w2b.appendChild(txt("Perth day:"));
+  const i2 = [timeItem(p, t2, T(11, 0), w2, "8 − (−8) = 16 hours ahead. 1900 + 16 h = 3500. Take away 24 h: 3500 − 2400 = <b>1100</b>."),
+    choiceItem(p, w2b, ["Sunday", "Monday", "Tuesday"], "Tuesday", w2b, "Adding 16 hours to 1900 goes past midnight, so it is the next day: <b>Tuesday</b>.")];
+  group(p, q2, i2);
+
+  const q3 = qBlock(panel, "On New Year's Eve, Sydney is on daylight saving (UTC+11) and London is UTC+0. Sydney's fireworks start at <b>0000 on 1 January</b>.", "No steps");
+  const L3 = qlist(q3);
+  const a = qa(L3); const d3 = box("Hours difference"); row(a, [txt(ql(0) + "London is"), d3, unit("hours behind Sydney.")]);
+  const b = qa(L3); const t3 = box("London time", "time", "0000"); row(b, [txt(ql(1) + "London time when the fireworks start:"), t3]);
+  const c = qa(L3); c.appendChild(txt(ql(2) + "London date:"));
+  const i3 = [numItem(p, d3, 11, a, "11 − 0 = <b>11</b> hours."),
+    timeItem(p, t3, T(13, 0), b, "Go back 11 hours from midnight: 2400 − 11 h = <b>1300</b>."),
+    choiceItem(p, c, ["31 December", "1 January", "2 January"], "31 December", c, "Going back past midnight takes you to the day before: <b>31 December</b>. London still has 11 hours of the old year left!")];
+  group(p, q3, i3);
+
+  const qo = qBlock(panel, "On New Year's Eve, cities reach midnight at different times. Put these cities in order, from the <b>first</b> to celebrate to the <b>last</b>.", "Put in order");
+  qo.appendChild(tipBox("Sydney is on daylight saving (UTC+11). London is UTC+0 in winter. The bigger the UTC number, the earlier the city reaches midnight."));
+  const io = orderItem(p, qo, ["London (UTC+0)", "Suva (UTC+12)", "Toronto (UTC−5)", "Sydney (UTC+11)", "Perth (UTC+8)"],
+    ["Suva (UTC+12)", "Sydney (UTC+11)", "Perth (UTC+8)", "London (UTC+0)", "Toronto (UTC−5)"],
+    "The order is <b>Suva → Sydney → Perth → London → Toronto</b>. Cities with bigger UTC offsets are further ahead, so they reach midnight first. Toronto (UTC−5) is last: it celebrates 17 hours after Suva.");
+  group(p, qo, [io]);
+
+  const q4 = qBlock(panel, "It is <b>1000</b> in Adelaide in winter (UTC+9:30). What time is it in Perth?", "No steps");
+  const w4 = qa(q4); const t4 = box("Perth time", "time", "0000"); row(w4, [txt("Perth:"), t4]);
+  const i4 = timeItem(p, t4, T(8, 30), w4, "9:30 − 8 = 1 h 30 min. Perth has the smaller offset, so subtract: 1000 − 1 h 30 min = <b>0830</b>.");
+  group(p, q4, [i4]);
+  finishPanel(p, panel);
+})();
+
+/* ===== PART 5: durations across time zones ===== */
+(() => {
+  const p = 5, panel = partPanel(p);
+  panel.appendChild(keyBox("<b>Finding a duration:</b> change both times into the <b>same</b> time zone first, then find the time between them. Using 24-hour time stops am/pm mix-ups."));
+  const q1 = qBlock(panel, "In January, a flight leaves Perth (UTC+8) at <b>0900</b> Perth time and lands in Sydney (UTC+11) at <b>1615</b> Sydney time. How long is the flight?", "With steps");
+  const L1 = qlist(q1);
+  const s1 = qa(L1); const t1 = box("Landing time in Perth time", "time", "0000"); row(s1, [txt("<b>Step 1.</b> Sydney is 3 hours ahead. Write the landing time in Perth time:"), t1]);
+  const s2 = qa(L1); const [h2, m2] = durRow(s2, "<b>Step 2.</b> Flight time:", "Flight time");
+  const s3 = qa(L1); s3.appendChild(txt("<b>Step 3.</b> Write the extra minutes as a fraction of an hour."));
+  const i1 = [timeItem(p, t1, T(13, 15), s1, "Perth is 3 hours behind Sydney, so subtract: 1615 − 3 h = <b>1315</b> Perth time."),
+    durItem(p, h2, m2, 4, 15, s2, "0900 to 1315: 0900 → 1300 is 4 h, then 15 more minutes. The flight takes <b>4 h 15 min</b>."),
+    ...fracPair(p, s3, "15 minutes", 15, 60, "There are 60 minutes in an hour, so 15 minutes = <b>15/60</b> of an hour.")];
+  group(p, q1, i1);
+
+  const q2 = qBlock(panel, "Mia in Perth (UTC+8) phones her cousin in Toronto (UTC−5). The call starts at <b>2140</b> Perth time. Her cousin says it ends at <b>0925</b> Toronto time.", "No steps");
+  const L2 = qlist(q2);
+  const a = qa(L2); const d2 = box("Call length in minutes"); row(a, [txt(ql(0) + "How long was the call?"), d2, unit("minutes")]);
+  const b = qa(L2); b.appendChild(txt(ql(1) + "Write the call length as a fraction of an hour."));
+  const i2 = [numItem(p, d2, 45, a, "Toronto is 13 hours behind Perth. Start time in Toronto: 2140 − 13 h = 0840. From 0840 to 0925 is 20 + 25 = <b>45 minutes</b>."),
+    ...fracPair(p, b, "45 minutes", 45, 60, "45 minutes out of 60 minutes = <b>45/60</b> of an hour.")];
+  group(p, q2, i2);
+
+  const q3 = qBlock(panel, "A soccer final in London (UTC+0) kicks off at <b>1945 on Saturday</b> and lasts <b>2 h 30 min</b>. When does it finish in Perth time?", "No steps");
+  const w3 = qa(q3); const t3 = box("Finish time in Perth", "time", "0000"); row(w3, [txt("Perth time:"), t3]);
+  const w3b = qa(q3); w3b.appendChild(txt("Perth day:"));
+  const i3 = [timeItem(p, t3, T(6, 15), w3, "Finish in London: 1945 + 2 h 30 min = 2215. Perth is 8 hours ahead: 2215 + 8 h = 3015, and 3015 − 2400 = <b>0615</b>."),
+    choiceItem(p, w3b, ["Saturday", "Sunday"], "Sunday", w3b, "Adding the 8 hours goes past midnight, so it finishes on <b>Sunday</b> morning in Perth.")];
+  group(p, q3, i3);
+  finishPanel(p, panel);
+})();
+
+/* ===== PART 6: real world ===== */
+(() => {
+  const p = 6, panel = partPanel(p);
+  panel.appendChild(el("div", { class: "ctx", html: "<p>The non-stop flight from Perth to London is one of the longest in the world. You leave Perth (UTC+8) at <b>1820 on Friday</b>. The flight takes <b>17 h 20 min</b>. It is January, so London is on UTC+0.</p>" }));
+  const q = qBlock(panel, "Plan your trip.", "Real world");
+  const L = qlist(q);
+  const a = qa(L); const ta = box("Perth time when you land", "time", "0000"); row(a, [txt(ql(0) + "What time is it <b>in Perth</b> when you land?"), ta]);
+  const a2 = qa(L); a2.appendChild(txt("Day in Perth when you land:"));
+  const b = qa(L); const tb = box("London time when you land", "time", "0000"); row(b, [txt(ql(1) + "What is the <b>London</b> time when you land?"), tb]);
+  const b2 = qa(L); b2.appendChild(txt("Day in London when you land:"));
+  const c = qa(L); c.appendChild(txt(ql(2) + "Perth is 8 hours ahead of London. What fraction of a day is 8 hours?"));
+  const fa = box("8 hours as a fraction of a day", "frac", "?/?"), fs = box("8 hours as a fraction of a day, simplest form", "frac", "simplest");
+  row(c, [txt("8 hours ="), fa, unit("="), fs, unit("of a day")]);
+  const d = qa(L); d.appendChild(txt(ql(3) + "Your family in Perth is awake from 0700 to 2100. Which London time is best for a video call home?"));
+  const items = [
+    timeItem(p, ta, T(11, 40), a, "Add the flight time to the Perth departure: 1820 + 17 h = 3520, plus 20 min = 3540. Take away 24 h: 3540 − 2400 = <b>1140</b>."),
+    choiceItem(p, a2, ["Friday", "Saturday", "Sunday"], "Saturday", a2, "You passed midnight once, so it is the next day: <b>Saturday</b>."),
+    timeItem(p, tb, T(3, 40), b, "London is 8 hours behind Perth: 1140 − 8 h = <b>0340</b>. Your body thinks it's lunchtime, but it's the middle of the night. That's jet lag!"),
+    choiceItem(p, b2, ["Friday", "Saturday", "Sunday"], "Saturday", b2, "1140 − 8 h = 0340 without going back past midnight, so it is still <b>Saturday</b>.")];
+  const g = gcd(8, 24);
+  const ia = reg({ part: p, max: 1, mark: () => fracOK(fa.value, 8, 24) ? 1 : 0, answered: () => fa.value.trim() !== "", blanks: () => fa.value.trim() ? [] : [fa], annotate(s) { fa.classList.add(s ? "okc" : "badc"); } });
+  const ib = reg({ part: p, max: 1, mark: () => simpOK(fs.value, 8, 24) ? 1 : 0, answered: () => fs.value.trim() !== "", blanks: () => fs.value.trim() ? [] : [fs],
+    annotate(s) { fs.classList.add(s ? "okc" : "badc"); const simp = `Divide the top and bottom by ${g}: <b>8/24 = 1/3</b>.`;
+      if (!ia.mark()) c.appendChild(fbBox("There are 24 hours in a day, so 8 hours = <b>8/24</b> of a day." + (s ? "" : " " + simp)));
+      else if (!s) c.appendChild(fbBox("Your first fraction is right. " + simp)); } });
+  items.push(ia, ib,
+    choiceItem(p, d, ["0800 London time", "1500 London time", "2000 London time"], "0800 London time", d,
+      "Add 8 hours to each London time: 0800 → <b>1600</b> in Perth (awake). 1500 → 2300 and 2000 → 0400 in Perth, when your family is asleep."));
+  group(p, q, items);
+  finishPanel(p, panel);
+})();
+
+/* ---------- Navigation ---------- */
+const NP = PARTS.length;
+const ALL_PARTS = PARTS.map((_, i) => i + 1);
+const SCREENS = ["start", ...ALL_PARTS.map(String), "review"];
+let cur = "start";
+const isPart = n => /^\d+$/.test(n);
+const partItems = p => Q.filter(q => q.part === p && q.max > 0);
+const partScore = p => { const it = partItems(p); return [it.reduce((s, q) => s + q.mark(), 0), it.reduce((s, q) => s + q.max, 0)]; };
+const allChecked = () => PARTS.every((_, i) => checked[i + 1]);
+const frontier = () => { for (let p = 1; p <= NP; p++) if (!checked[p]) return p; return NP + 1; };
+const pct = (s, m) => Math.round(100 * s / m) + "%";
+
+function showScreen(name) {
+  SCREENS.forEach(s => $("s-" + s).hidden = s !== name);
+  cur = name;
+  $("partNav").hidden = !isPart(name);
+  if (name === "review") buildReview();
+  updateNav(); window.scrollTo(0, 0);
+}
+function updateNav() {
+  renderSteps();
+  if (!isPart(cur)) return;
+  const p = +cur, done = partItems(p).every(q => q.answered());
+  // Anything now answered stops pulsing orange.
+  const still = new Set(partItems(p).flatMap(q => q.answered() || !q.blanks ? [] : q.blanks()));
+  $("s-" + p).querySelectorAll(".missing").forEach(e => { if (!still.has(e)) e.classList.remove("missing"); });
+  const miss = $("s-" + p).querySelectorAll(".missing").length;
+  $("prevBtn").disabled = endedEarly ? !ALL_PARTS.some(q => q < p && checked[q]) : p === 1;
+  $("checkBtn").hidden = !!checked[p] || submitted;
+  $("nextBtn").disabled = !checked[p];
+  $("nextBtn").textContent = endedEarly ? (ALL_PARTS.some(q => q > p && checked[q]) ? "Next part" : "Back to my scores") : p === NP ? "Go to submit page" : "Next part";
+  const h = $("navHint");
+  h.classList.toggle("warn", !checked[p] && miss > 0);
+  h.textContent = checked[p] ? "" : miss ? `You missed ${miss} answer${miss > 1 ? "s" : ""}. Fill in the orange ${miss > 1 ? "ones" : "one"}, then press Check answers again.` : done ? "Press Check answers to see how you went." : "Answer every question in this part, then press Check answers.";
+}
+function renderSteps() {
+  const st = $("steps"); st.replaceChildren();
+  const f = frontier();
+  for (let i = 1; i <= NP; i++) {
+    const b = el("button", { class: "step" + (cur === String(i) ? " cur" : checked[i] ? " done" : ""), type: "button", text: i, "aria-label": "Part " + i + ": " + PARTS[i - 1].name });
+    b.disabled = endedEarly ? !checked[i] : i > f;
+    b.addEventListener("click", () => showScreen(String(i)));
+    st.appendChild(b);
+  }
+  if (allChecked() || endedEarly) { const b = el("button", { class: "step" + (cur === "review" ? " cur" : ""), type: "button", text: "✓", "aria-label": "Scores and submit" }); b.addEventListener("click", () => showScreen("review")); st.appendChild(b); }
+}
+if (MODE === "student") {
+  document.addEventListener("input", () => { if (started) updateNav(); });
+  document.addEventListener("click", () => { if (started) setTimeout(updateNav, 0); });
+}
+$("prevBtn").addEventListener("click", () => {
+  if (endedEarly) { const b = ALL_PARTS.filter(p => p < +cur && checked[p]).pop(); if (b) showScreen(String(b)); return; }
+  showScreen(String(+cur - 1));
+});
+$("nextBtn").addEventListener("click", () => {
+  if (!checked[+cur]) return;
+  if (endedEarly) { const n = ALL_PARTS.find(p => p > +cur && checked[p]); showScreen(n ? String(n) : "review"); return; }
+  showScreen(+cur === NP ? "review" : String(+cur + 1));
+});
+$("revBack").addEventListener("click", () => showScreen(String(NP)));
+
+/* ---------- Check answers ---------- */
+$("checkBtn").addEventListener("click", () => {
+  const p = +cur;
+  if (checked[p] || submitted) return;
+  const blanks = [...new Set(partItems(p).flatMap(q => q.answered() || !q.blanks ? [] : q.blanks()))];
+  if (blanks.length || !partItems(p).every(q => q.answered())) {
+    blanks.forEach(e => { e.classList.remove("missing"); void e.offsetWidth; e.classList.add("missing"); });
+    updateNav();
+    if (blanks[0]) blanks[0].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    return;
+  }
+  checked[p] = true;
+  $("s-" + p).querySelectorAll("input.box").forEach(i => i.readOnly = true);
+  Q.filter(q => q.part === p).forEach(q => q.annotate(q.mark()));
+  const [s, m] = partScore(p);
+  const r = $("res-" + p);
+  r.className = "part-result " + (s === m ? "good" : "mixed");
+  r.innerHTML = `<strong>Part ${p}: ${s}/${m} (${pct(s, m)})</strong><span>${s === m ? "All correct. Well done!" : "Read the feedback in the red boxes above, then go to the next part."}</span>`;
+  r.hidden = false;
+  sendLive(); // this part's score goes to the teacher's screen
+  updateNav();
+  const firstFb = $("s-" + p).querySelector(".fb");
+  (firstFb || r).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+});
+
+/* ---------- Start ---------- */
+const studentClass = () => LINK_CLASS || $("cl").value.trim();
+const nameOK = () => $("fn").value.trim() && studentClass();
+["fn", "cl"].forEach(id => $(id).addEventListener("input", () => $("startBtn").disabled = !nameOK()));
+$("nameForm").addEventListener("submit", e => { e.preventDefault(); if (nameOK()) $("startBtn").click(); });
+// Enter starts the task once the details are filled in; otherwise it moves to the box that is still empty.
+["fn", "cl"].forEach(id => $(id).addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  if (nameOK()) { $("startBtn").click(); return; }
+  if (!$("fn").value.trim()) $("fn").focus();
+  else if (!LINK_CLASS) $("cl").focus();
+}));
+$("startBtn").addEventListener("click", () => {
+  if (!nameOK()) return;
+  started = true; startTime = Date.now();
+  $("who").textContent = $("fn").value.trim() + " · " + studentClass();
+  ["fn", "cl"].forEach(id => $(id).disabled = true);
+  $("top").hidden = false; $("endBtn").hidden = false; showScreen("1"); tick(); setInterval(tick, 1000);
+  sendLive(); // name goes to the teacher's screen
+});
+function elapsed() { const s = Math.floor(((submitted ? endTime : Date.now()) - startTime) / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function tick() {
+  if (!started) return;
+  const t = $("timer"); t.textContent = elapsed() + (submitted ? "" : " / " + SUGGESTED_MINUTES + ":00");
+  t.classList.toggle("over", !submitted && Date.now() - startTime > SUGGESTED_MINUTES * 60000);
+}
+window.addEventListener("beforeunload", e => {
+  if (MODE !== "student") return;
+  if ((started && !submitted) || (submitted && !allSent())) { e.preventDefault(); e.returnValue = ""; }
+});
+
+/* ---------- Scores + submit ---------- */
+// Overall = total marks earned ÷ marks available. Ending early: only checked parts count; parts never checked are "not done".
+const countedParts = () => ALL_PARTS.filter(p => !endedEarly || checked[p]);
+function totals() { let s = 0, m = 0; countedParts().forEach(p => { const [a, b] = partScore(p); s += a; m += b; }); return [s, m]; }
+function buildReview() {
+  const t = $("scoreTable"); t.replaceChildren();
+  t.appendChild(el("tr", {}, [el("th", { text: "Part" }), el("th", { text: "Score", style: "text-align:right" }), el("th", { text: "Percent", style: "text-align:right" })]));
+  for (let p = 1; p <= NP; p++) {
+    if (endedEarly && !checked[p]) { t.appendChild(el("tr", {}, [el("td", { text: p + ". " + PARTS[p - 1].name }), el("td", { class: "n", text: "not done" }), el("td", { class: "n", text: "not done" })])); continue; }
+    const [s, m] = partScore(p);
+    t.appendChild(el("tr", {}, [el("td", { text: p + ". " + PARTS[p - 1].name }), el("td", { class: "n", text: s + "/" + m }), el("td", { class: "n", text: pct(s, m) })]));
+  }
+  const [s, m] = totals();
+  t.appendChild(el("tr", { class: "total" }, [el("td", { text: "Total" }), el("td", { class: "n", text: m ? s + "/" + m : "not done" }), el("td", { class: "n", text: m ? pct(s, m) : "not done" })]));
+}
+$("submitBtn").addEventListener("click", () => {
+  if (submitted || !allChecked()) return;
+  submitted = true; endTime = Date.now(); tick();
+  $("submitBtn").disabled = true; $("submitBtn").textContent = "Submitted"; $("revBack").hidden = true;
+  $("revEyebrow").textContent = "Submitted"; $("revTitle").textContent = "Well done, " + $("fn").value.trim();
+  $("revSub").textContent = "Time taken: " + elapsed() + ". You can tap a part number at the top to look back at your feedback.";
+  $("endBtn").hidden = true; $("endConfirm").hidden = true;
+  sendLive();
+});
+
+/* ---------- End my task early ---------- */
+$("endBtn").addEventListener("click", () => { if (!submitted) { $("endConfirm").hidden = false; $("endNo").focus(); } });
+$("endNo").addEventListener("click", () => { $("endConfirm").hidden = true; $("endBtn").focus(); });
+$("endYes").addEventListener("click", () => {
+  $("endConfirm").hidden = true;
+  if (submitted) return;
+  endedEarly = true; submitted = true; endTime = Date.now(); tick();
+  document.querySelectorAll("#app input.box").forEach(i => i.readOnly = true);
+  document.querySelectorAll("#app input.rng").forEach(r => r.disabled = true);
+  document.querySelectorAll("#app .missing").forEach(e => e.classList.remove("missing"));
+  $("endBtn").hidden = true;
+  $("submitBtn").hidden = true; $("revBack").hidden = true;
+  $("revEyebrow").textContent = "Task ended"; $("revTitle").textContent = "Well done, " + $("fn").value.trim();
+  $("revSub").textContent = "Time taken: " + elapsed() + ". Your scores have been sent to your teacher. Parts you didn't check show as not done." + (ALL_PARTS.some(p => checked[p]) ? " You can tap a part number at the top to look back at your feedback." : "");
+  showScreen("review");
+  sendLive();
+});
+
+/* =====================================================================
+   LIVE SENDING (student → teacher's screen)
+   Each update holds the student's whole progress, so a missed update is
+   covered by the next. Unsent results are kept in this browser and resent
+   until the teacher's screen confirms them.
+   ===================================================================== */
+const OUTBOX = TASK_SLUG + ":outbox:" + ROOM;
+const attemptId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const DEVICE_KEY = TASK_SLUG + ":device";
+const deviceId = (() => { const d = store.get(DEVICE_KEY); if (typeof d === "string" && d) return d; const n = attemptId; store.set(DEVICE_KEY, n); return n; })();
+let seq = 0, sPeer = null, sConn = null, sOpening = false, sTry = 0, sTimer = null, unconfirmed = 0;
+
+function progressPayload() {
+  const r4 = x => Math.round(x * 10000) / 10000;
+  const parts = [1, 2, 3, 4, 5, 6].map(p => { if (!checked[p]) return null; const [s, m] = partScore(p); return r4(s / m); });
+  let overall = null;
+  if (submitted) { const [s, m] = totals(); overall = m ? r4(s / m) : null; }
+  return { type: "progress", room: ROOM, id: attemptId, device: deviceId, seq: ++seq, name: $("fn").value.trim(), cls: studentClass(), parts, overall, finished: submitted, endedEarly, submittedAt: submitted ? endTime : null, acked: false };
+}
+function allSent() { const o = store.get(OUTBOX); return !o || o.acked; }
+function sendLive() {
+  if (MODE !== "student") return;
+  const payload = progressPayload();
+  payload.savedAt = Date.now();
+  store.set(OUTBOX, payload);
+  outboxMem = payload;
+  flushOutbox();
+  updateSendStatus();
+}
+let outboxMem = null; // copy in memory in case browser storage is blocked
+function currentOutbox() { return store.get(OUTBOX) || outboxMem; }
+function flushOutbox() {
+  const o = currentOutbox();
+  if (!o || o.acked) return;
+  if (sConn && sConn.open) { try { sConn.send(o); unconfirmed++; } catch (e) {} }
+  else ensureConnection();
+}
+function scheduleRetry(resetPeer) {
+  clearTimeout(sTimer);
+  if (resetPeer && sPeer) { try { sPeer.destroy(); } catch (e) {} sPeer = null; }
+  sTry++;
+  sTimer = setTimeout(ensureConnection, Math.min(10000, 1000 * 2 ** Math.min(sTry, 4)));
+  updateSendStatus();
+}
+function ensureConnection() {
+  if (!liveLibReady()) { updateSendStatus(); return; }
+  if (!sPeer || sPeer.destroyed) {
+    const p = new Peer(peerOptions());
+    sPeer = p;
+    p.on("open", () => { if (p === sPeer) openTeacherConnection(); });
+    p.on("disconnected", () => { if (p === sPeer && !p.destroyed) setTimeout(() => { try { if (!p.destroyed) p.reconnect(); } catch (e) {} }, 2000); });
+    p.on("error", err => {
+      if (p !== sPeer) return;
+      sOpening = false;
+      if (err && err.type === "peer-unavailable") { sConn = null; scheduleRetry(false); } // teacher's screen not open yet
+      else scheduleRetry(true);
+    });
+    return;
+  }
+  if (sPeer.open && !sOpening && !(sConn && sConn.open)) openTeacherConnection();
+}
+function openTeacherConnection() {
+  sOpening = true;
+  const c = sPeer.connect(teacherPeerId(ROOM), { reliable: true });
+  sConn = c;
+  const giveUp = setTimeout(() => { if (!c.open) { sOpening = false; try { c.close(); } catch (e) {} if (sConn === c) sConn = null; scheduleRetry(false); } }, 12000);
+  c.on("open", () => { clearTimeout(giveUp); sOpening = false; sTry = 0; unconfirmed = 0; flushOutbox(); updateSendStatus(); });
+  c.on("data", d => {
+    if (!d || d.type !== "ack") return;
+    const o = currentOutbox();
+    unconfirmed = 0;
+    if (o && d.id === o.id && d.seq >= o.seq) { o.acked = true; store.set(OUTBOX, o); outboxMem = o; updateSendStatus(); }
+  });
+  c.on("close", () => { clearTimeout(giveUp); sOpening = false; if (sConn === c) sConn = null; if (!allSent()) scheduleRetry(false); updateSendStatus(); });
+  c.on("error", () => { clearTimeout(giveUp); sOpening = false; if (sConn === c) sConn = null; scheduleRetry(false); });
+}
+// Keep trying every few seconds while anything is unsent (e.g. the teacher's screen was closed).
+// If the connection still looks open but nothing is being confirmed, the teacher's screen has gone:
+// drop that connection and reconnect, so results arrive as soon as the screen is back.
+setInterval(() => {
+  if (MODE !== "student" || allSent()) return;
+  if (sConn && sConn.open && unconfirmed >= 2) {
+    const c = sConn; sConn = null; unconfirmed = 0;
+    try { c.close(); } catch (e) {}
+    ensureConnection();
+    return;
+  }
+  flushOutbox();
+}, 5000);
+window.addEventListener("online", () => { if (MODE === "student" && !allSent()) { sTry = 0; ensureConnection(); } });
+
+function updateSendStatus() {
+  if (MODE !== "student" || !started) return;
+  const o = currentOutbox();
+  const sent = !o || o.acked;
+  const pill = $("liveStat");
+  // Full wording, plus a short form that only shows on an upright phone (screen readers always get the full wording)
+  const say = (long, short, cls) => { pill.className = "live-stat" + cls; pill.replaceChildren(el("span", { class: "ls-long", text: long }), el("span", { class: "ls-short", "aria-hidden": "true", text: short })); };
+  if (!liveLibReady()) say("Can't reach your teacher's screen", "Not sent", "");
+  else if (sent) say("Sent to your teacher ✓", "✓ Sent", " ok");
+  else say("Waiting for your teacher's screen…", "Waiting…", "");
+  if (submitted) {
+    const s = $("saveStatus"); s.hidden = false;
+    if (sent && liveLibReady()) { s.className = "save ok"; s.textContent = "Sent to your teacher ✓"; }
+    else { s.className = "save wait"; s.textContent = "Waiting for your teacher's screen. Keep this page open and your results will send automatically."; }
+  }
+}
+
+/* ---------- Start the right page ---------- */
+if (MODE === "teacher") {
+  teacherInit();
+} else {
+  $("app").hidden = false;
+  document.title = TASK_TITLE;
+  if (LINK_CLASS) { $("classTag").hidden = false; $("classShow").textContent = LINK_CLASS; }
+  else { $("classField").hidden = false; $("cl").required = true; }
+  // A result from an earlier visit that never reached the teacher is sent now.
+  purgeExpired();
+  const leftover = store.get(OUTBOX);
+  if (leftover && !leftover.acked) { outboxMem = leftover; ensureConnection(); }
+}
+</script>
+</body>
+</html>
