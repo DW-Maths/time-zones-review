@@ -152,6 +152,7 @@ input.box.badc{border-color:var(--bad);background:var(--bad-soft)}
 .hero{display:grid;gap:14px;padding-block:18px 26px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 .field{display:grid;gap:6px}
+.field .hint{font-size:.85rem;color:var(--muted)}
 .field label{font-weight:600;font-size:.9rem}
 .field input{font:500 1.05rem var(--f-body);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 .field input:focus{border-color:var(--accent);outline:none}
@@ -176,6 +177,7 @@ table.scores th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;c
 table.scores td.n{text-align:right;font-weight:600;white-space:nowrap}
 table.scores tr.total td{border-bottom:0;border-top:2px solid var(--ink);font-family:var(--f-display);font-weight:800;font-size:1.25rem}
 .scores-wrap{overflow-x:auto}
+@media (max-width:560px){table.scores th,table.scores td{padding:8px 4px;font-size:.88rem}table.scores td.n{font-size:.88rem}table.scores tr.total td{font-size:1rem}}
 .save{padding:12px 14px;border-radius:12px;border:1px solid var(--line);font-weight:500}
 .save.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
 .save.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
@@ -287,6 +289,7 @@ td.pc.g{background:var(--band-g);color:var(--band-g-ink)}
 td.pc.o{background:var(--band-o);color:var(--band-o-ink)}
 td.pc.r{background:var(--band-r);color:var(--band-r-ink)}
 td.status{white-space:nowrap}
+table.res td.att{text-align:center;font-weight:600}
 td.status.fin{color:var(--ok);font-weight:600}
 td.status.ended{color:var(--warn);font-weight:600}
 td.pc.nd{color:var(--muted);font-style:italic;font-size:.9em}
@@ -388,7 +391,7 @@ td.pc.nd{color:var(--muted);font-style:italic;font-size:.9em}
     <div class="panel">
       <div class="panel-head"><h2>Your details</h2><p class="muted">Type your name so your teacher gets your results.</p></div>
       <form class="form" id="nameForm" autocomplete="off">
-        <div class="field"><label for="fn">First name</label><input id="fn" required maxlength="40"></div>
+        <div class="field"><label for="fn">First name</label><input id="fn" required maxlength="40"><span class="hint">If someone in your class has the same first name, add your surname initial, e.g. Sam B.</span></div>
         <div class="class-tag" id="classTag" hidden>Class: <span id="classShow"></span></div>
         <div class="field" id="classField" hidden><label for="cl">Class</label><input id="cl" maxlength="20" placeholder="Year.Class (e.g. 9.1)"></div>
       </form>
@@ -412,7 +415,8 @@ td.pc.nd{color:var(--muted);font-style:italic;font-size:.9em}
         <p class="muted" id="revSub">Here are your scores. Press Submit to send them to your teacher.</p></div>
       <div class="scores-wrap"><table class="scores" id="scoreTable"></table></div>
       <div class="save" id="saveStatus" role="status" hidden></div>
-      <div class="nav"><button class="btn" id="revBack">Back to Part 6</button><span style="display:flex;gap:12px;flex-wrap:wrap;margin-left:auto"><button class="btn primary" id="submitBtn">Submit</button></span></div>
+      <div class="nav"><button class="btn" id="revBack">Back to Part 6</button><span style="display:flex;gap:12px;flex-wrap:wrap;margin-left:auto"><button class="btn primary" id="submitBtn">Submit</button><button class="btn primary" id="againBtn" type="button" hidden>Start again</button></span></div>
+      <p class="muted" id="againNote" hidden>You can start again once your results have been sent to your teacher.</p>
     </div>
   </section>
 
@@ -644,13 +648,21 @@ function onStudentData(conn, d) {
   if (!d || d.type !== "progress" || !TS) return;
   const name = String(d.name || "").trim().replace(/\s+/g, " ").slice(0, 40);
   if (!name) return;
-  // One row per device: the same student reloading keeps their row; two students with the same
-  // first name on different devices get separate rows; a shared device used by two names gets two rows.
-  const dev = String(d.device || d.id || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
-  const key = dev + "|" + nameKey(name);
+  // One row per student, matched by first name on any device (capitals and extra spaces ignored).
+  // Each retake replaces the scores with the newest attempt; Attempts counts how many they have started.
+  const key = nameKey(name);
   const now = Date.now();
+  const att = String(d.id || "").slice(0, 40);
+  const started = typeof d.startedAt === "number" ? d.startedAt : now;
+  const blank = () => ({ parts: [null, null, null, null, null, null], overall: null, finished: false, endedEarly: false, submittedAt: null });
   let row = TS.rows[key];
-  if (!row) row = TS.rows[key] = { name, parts: [null, null, null, null, null, null], overall: null, finished: false, joined: now, submittedAt: null };
+  if (!row) row = TS.rows[key] = Object.assign({ name, joined: now, attempts: 0, seen: [], attempt: null, attemptStart: 0 }, blank());
+  if (!Array.isArray(row.seen)) row.seen = [];
+  if (!row.seen.includes(att)) { row.seen.push(att); if (row.seen.length > 50) row.seen.shift(); row.attempts = (row.attempts || 0) + 1; }
+  if (att !== row.attempt) {
+    if (row.attempt && started < row.attemptStart) { try { conn.send({ type: "ack", id: d.id, seq: d.seq }); } catch (e) {} saveTS(); renderTable(); return; } // an older attempt: counted, but its scores are not shown
+    Object.assign(row, blank(), { attempt: att, attemptStart: started });
+  }
   row.name = name;
   (Array.isArray(d.parts) ? d.parts : []).slice(0, 6).forEach((v, i) => { if (typeof v === "number" && v >= 0 && v <= 1) row.parts[i] = v; });
   if (typeof d.overall === "number" && d.overall >= 0 && d.overall <= 1) row.overall = d.overall;
@@ -661,14 +673,15 @@ function onStudentData(conn, d) {
   try { conn.send({ type: "ack", id: d.id, seq: d.seq }); } catch (e) {}
 }
 
-// Sortable columns: 0 Name, 1-6 parts, 7 Overall, 8 Status, 9 Submitted.
+// Sortable columns: 0 Name, 1-6 parts, 7 Overall, 8 Status, 9 Attempts, 10 Submitted.
 // First click ascending, next click descending, and so on. Blanks always go to the bottom.
 function sortKey(r, col) {
   if (col === 0) return r.name.toLowerCase();
   if (col >= 1 && col <= 6) return pctNum(r.parts[col - 1]);
   if (col === 7) return pctNum(r.overall);
   if (col === 8) return r.finished ? (r.endedEarly ? 1 : 2) : 0;
-  if (col === 9) return r.submittedAt || null;
+  if (col === 9) return r.attempts || 1;
+  if (col === 10) return r.submittedAt || null;
   return null;
 }
 function sortedRows() {
@@ -704,7 +717,7 @@ function renderTable() {
   const rows = sortedRows();
   const head = el("tr", {}, [sortTh("Name", 0)]);
   PART_NAMES.forEach((n, i) => head.appendChild(sortTh((i + 1) + " " + n, i + 1, "pc")));
-  head.append(sortTh("Overall", 7, "pc"), sortTh("Status", 8), sortTh("Submitted", 9));
+  head.append(sortTh("Overall", 7, "pc"), sortTh("Status", 8), sortTh("Attempts", 9, "pc"), sortTh("Submitted", 10));
   t.appendChild(el("thead", {}, [head]));
   const body = el("tbody");
   rows.forEach(r => {
@@ -714,6 +727,7 @@ function renderTable() {
     const o = pctNum(r.overall);
     tr.appendChild(el("td", { class: "pc " + (o === null && nd ? "nd" : band(o)), text: o === null ? (nd ? "not done" : "") : o + "%" }));
     tr.appendChild(el("td", { class: "status" + (nd ? " ended" : r.finished ? " fin" : ""), text: nd ? "Ended early" : r.finished ? "✓ finished" : "in progress" }));
+    tr.appendChild(el("td", { class: "att", text: String(r.attempts || 1) }));
     tr.appendChild(el("td", { text: r.submittedAt ? timeStr(r.submittedAt) : "" }));
     body.appendChild(tr);
   });
@@ -726,13 +740,13 @@ function renderTable() {
 $("dlBtn").addEventListener("click", () => {
   const rows = sortedRows();
   const q = v => '"' + String(v).replace(/"/g, '""') + '"';
-  const header = ["Name", "Class"].concat(PART_NAMES.map((n, i) => "Part " + (i + 1) + " " + n + " (%)"), ["Overall (%)", "Status", "Time submitted"]);
+  const header = ["Name", "Class"].concat(PART_NAMES.map((n, i) => "Part " + (i + 1) + " " + n + " (%)"), ["Overall (%)", "Status", "Attempts", "Time submitted"]);
   const lines = [header.map(q).join(",")];
   rows.forEach(r => {
     const nd = r.finished && r.endedEarly;
     const cells = [r.name, TS.cls].concat(r.parts.map(v => { const p = pctNum(v); return p === null ? (nd ? "not done" : "") : p; }));
     const o = pctNum(r.overall);
-    cells.push(o === null ? (nd ? "not done" : "") : o, nd ? "Ended early" : r.finished ? "finished" : "in progress", r.submittedAt ? timeStr(r.submittedAt) : "");
+    cells.push(o === null ? (nd ? "not done" : "") : o, nd ? "Ended early" : r.finished ? "finished" : "in progress", r.attempts || 1, r.submittedAt ? timeStr(r.submittedAt) : "");
     lines.push(cells.map(q).join(","));
   });
   const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
@@ -794,7 +808,7 @@ function parseTime(s, allow12) {
   return null;
 }
 function num(s) {
-  s = clean(s).replace(/\s+/g, "").replace(/,/g, "");
+  s = clean(s).replace(/\s+/g, "").replace(/,/g, "").replace(/(hours|hour|hrs|hr|h|minutes|minute|mins|min|m)$/, "");
   if (!/^-?\d*\.?\d+$/.test(s)) return null;
   return +s;
 }
@@ -1193,6 +1207,7 @@ function finishPanel(p, panel) {
   const q1 = qBlock(panel, "Use the map. In winter, how far <b>ahead of Perth</b> is each city?", "Read the map");
   const right = el("div", { class: "qlist" });
   q1.appendChild(el("div", { class: "map-row" }, [auMap(), right]));
+  right.appendChild(tipBox("If there are no extra minutes, type 0 in the min box."));
   const D = [["Darwin", 1, 30, "Darwin is UTC+9:30 and Perth is UTC+8. 9:30 − 8 = <b>1 h 30 min</b> ahead."],
     ["Brisbane", 2, 0, "Brisbane is UTC+10 and Perth is UTC+8. 10 − 8 = <b>2 h 0 min</b> ahead."],
     ["Adelaide", 1, 30, "Adelaide is UTC+9:30 and Perth is UTC+8. 9:30 − 8 = <b>1 h 30 min</b> ahead."]];
@@ -1517,7 +1532,7 @@ $("submitBtn").addEventListener("click", () => {
   $("revEyebrow").textContent = "Submitted"; $("revTitle").textContent = "Well done, " + $("fn").value.trim();
   $("revSub").textContent = "Time taken: " + elapsed() + ". You can tap a part number at the top to look back at your feedback.";
   $("endBtn").hidden = true; $("endConfirm").hidden = true;
-  sendLive();
+  sendLive(); showAgain();
 });
 
 /* ---------- End my task early ---------- */
@@ -1535,7 +1550,17 @@ $("endYes").addEventListener("click", () => {
   $("revEyebrow").textContent = "Task ended"; $("revTitle").textContent = "Well done, " + $("fn").value.trim();
   $("revSub").textContent = "Time taken: " + elapsed() + ". Your scores have been sent to your teacher. Parts you didn't check show as not done." + (ALL_PARTS.some(p => checked[p]) ? " You can tap a part number at the top to look back at your feedback." : "");
   showScreen("review");
-  sendLive();
+  sendLive(); showAgain();
+});
+
+/* ---------- Start again (as many times as they like, on any device) ---------- */
+const RESTART_KEY = TASK_SLUG + ":restart";
+function showAgain() { $("againBtn").hidden = false; updateAgain(); }
+function updateAgain() { if (!submitted) return; const ok = allSent() && liveLibReady(); $("againBtn").disabled = !ok; $("againNote").hidden = ok; }
+$("againBtn").addEventListener("click", () => {
+  if (!submitted || !allSent()) return;
+  try { sessionStorage.setItem(RESTART_KEY, $("fn").value.trim()); } catch (e) {}
+  location.reload();
 });
 
 /* =====================================================================
@@ -1555,7 +1580,7 @@ function progressPayload() {
   const parts = [1, 2, 3, 4, 5, 6].map(p => { if (!checked[p]) return null; const [s, m] = partScore(p); return r4(s / m); });
   let overall = null;
   if (submitted) { const [s, m] = totals(); overall = m ? r4(s / m) : null; }
-  return { type: "progress", room: ROOM, id: attemptId, device: deviceId, seq: ++seq, name: $("fn").value.trim(), cls: studentClass(), parts, overall, finished: submitted, endedEarly, submittedAt: submitted ? endTime : null, acked: false };
+  return { type: "progress", room: ROOM, id: attemptId, startedAt: startTime, device: deviceId, seq: ++seq, name: $("fn").value.trim(), cls: studentClass(), parts, overall, finished: submitted, endedEarly, submittedAt: submitted ? endTime : null, acked: false };
 }
 function allSent() { const o = store.get(OUTBOX); return !o || o.acked; }
 function sendLive() {
@@ -1640,6 +1665,7 @@ function updateSendStatus() {
   else if (sent) say("Sent to your teacher ✓", "✓ Sent", " ok");
   else say("Waiting for your teacher's screen…", "Waiting…", "");
   if (submitted) {
+    updateAgain();
     const s = $("saveStatus"); s.hidden = false;
     if (sent && liveLibReady()) { s.className = "save ok"; s.textContent = "Sent to your teacher ✓"; }
     else { s.className = "save wait"; s.textContent = "Waiting for your teacher's screen. Keep this page open and your results will send automatically."; }
@@ -1658,6 +1684,9 @@ if (MODE === "teacher") {
   purgeExpired();
   const leftover = store.get(OUTBOX);
   if (leftover && !leftover.acked) { outboxMem = leftover; ensureConnection(); }
+  // Start again: the same student goes straight back in with a fresh task.
+  let again = ""; try { again = sessionStorage.getItem(RESTART_KEY) || ""; sessionStorage.removeItem(RESTART_KEY); } catch (e) {}
+  if (again) { $("fn").value = again; $("startBtn").disabled = !nameOK(); if (nameOK()) $("startBtn").click(); }
 }
 </script>
 </body>
