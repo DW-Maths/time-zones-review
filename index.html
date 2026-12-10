@@ -441,8 +441,8 @@ td.pc.nd{color:var(--muted);font-style:italic;font-size:.9em}
       <form class="form" id="tForm" autocomplete="off">
         <div class="field"><label for="tcl">Class</label><input id="tcl" maxlength="20" placeholder="Year.Class (e.g. 9.1)"></div>
       </form>
-      <p class="muted">Results stay on this laptop until you press <strong>Clear</strong>, or for 48 hours after you start the class. Results pass through Firebase and are deleted as soon as they arrive.</p>
-      <p class="muted" id="expiredMsg" role="status" hidden>The last class's results were removed automatically after 48 hours.</p>
+      <p class="muted">Results stay on this laptop until you press <strong>Clear</strong>, or for 14 days after you start the class. Results pass through Firebase and are deleted as soon as they arrive.</p>
+      <p class="muted" id="expiredMsg" role="status" hidden>The last class's results were removed automatically after 14 days.</p>
       <div class="nav"><span></span><button class="btn primary" id="tStart" disabled>Start</button></div>
     </div>
   </section>
@@ -502,8 +502,8 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
-// Results stay on this laptop until Clear, or for 48 hours after the class started.
-const KEEP_MS = 48 * 60 * 60 * 1000;
+// Results stay on this laptop until Clear, or for 14 days after the class started.
+const KEEP_MS = 14 * 24 * 60 * 60 * 1000;
 function purgeExpired() {
   let removedCurrent = false;
   try {
@@ -675,7 +675,7 @@ async function startTeacherLive() {
   }
 }
 window.addEventListener("online", () => { if (MODE === "teacher" && TS && !tES) { tRetry = 0; startTeacherLive(); } });
-// Remove a class from Firebase (Clear, new room code, or 48-hour removal); retried later if offline.
+// Remove a class from Firebase (Clear, new room code, or 14-day removal); retried later if offline.
 function tFbDel(room) { if (!room || !/^[A-Z2-9]{6}$/.test(room)) return; const L = store.get(T_DEL) || []; if (L.indexOf(room) < 0) { L.push(room); store.set(T_DEL, L); } tFbDelRun(); }
 async function tFbDelRun() {
   const L = store.get(T_DEL) || []; if (!L.length) return;
