@@ -12,7 +12,7 @@
   --paper:#f6f8fc; --grid:#e6ebf4; --surface:#ffffff; --ink:#1b2333; --muted:#596378;
   --line:#d3dae7; --accent:#2350b8; --accent-soft:#e3eafb; --warn:#a66300;
   --ok:#1d8048; --ok-soft:#e1f3e8; --bad:#c13a3a; --bad-soft:#fbe6e6;
-  --z1:#cfe0ff; --z2:#ffe2b8; --z3:#d4f0dc; --map-line:#7d879b;
+  --z1:#cfe0ff; --z2:#ffe2b8; --z3:#d4f0dc; --map-line:#7d879b; --wm-sea:#dbe8f7; --wm-land:#d3e6cc; --wm-edge:#8fa98f;
   --miss:#e07a10; --miss-soft:#fff1e0; --miss-glow:rgba(224,122,16,.5);
   --band-g:#b7e1cd; --band-g-ink:#0f3d23; --band-o:#fcd9a8; --band-o-ink:#5a3300; --band-r:#f4c7c3; --band-r-ink:#5c1612;
   --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
@@ -23,13 +23,13 @@
   --paper:#10151f; --grid:#161d2b; --surface:#19202e; --ink:#e7ebf3; --muted:#a0aabd;
   --line:#2f3a51; --accent:#86a8ff; --accent-soft:#25335a; --warn:#f0b35a;
   --ok:#5fcf8c; --ok-soft:#183626; --bad:#ff8585; --bad-soft:#3d1d22;
-  --z1:#243a66; --z2:#5a4220; --z3:#1f4a30; --map-line:#8d97ab;
+  --z1:#243a66; --z2:#5a4220; --z3:#1f4a30; --map-line:#8d97ab; --wm-sea:#16243a; --wm-land:#2c4a33; --wm-edge:#5c7a63;
   --miss:#f5a35a; --miss-soft:#3a2a17; --miss-glow:rgba(245,163,90,.5); color-scheme:dark}}
 :root[data-theme="dark"]{
   --paper:#10151f; --grid:#161d2b; --surface:#19202e; --ink:#e7ebf3; --muted:#a0aabd;
   --line:#2f3a51; --accent:#86a8ff; --accent-soft:#25335a; --warn:#f0b35a;
   --ok:#5fcf8c; --ok-soft:#183626; --bad:#ff8585; --bad-soft:#3d1d22;
-  --z1:#243a66; --z2:#5a4220; --z3:#1f4a30; --map-line:#8d97ab;
+  --z1:#243a66; --z2:#5a4220; --z3:#1f4a30; --map-line:#8d97ab; --wm-sea:#16243a; --wm-land:#2c4a33; --wm-edge:#5c7a63;
   --miss:#f5a35a; --miss-soft:#3a2a17; --miss-glow:rgba(245,163,90,.5); color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -342,6 +342,10 @@ td.pc.nd{color:var(--muted);font-style:italic;font-size:.9em}
 /* phone turned sideways: two compact rows */
 @media (max-height:500px) and (min-width:561px){
   .top .bar{flex-wrap:wrap;row-gap:4px;padding-block:5px;gap:8px}
+  .who{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .live-stat{flex:0 0 auto;font-size:.72rem;padding:2px 7px;max-width:none}
+  .live-stat .ls-short{display:inline}
+  .live-stat .ls-long{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .steps{flex-wrap:nowrap}
   .step{width:32px;height:32px}
   .tr-end{flex-basis:100%;justify-content:flex-end;gap:10px}
@@ -361,6 +365,27 @@ td.pc.nd{color:var(--muted);font-style:italic;font-size:.9em}
   .timer{font-size:.82rem}
   .btn.end-btn{font-size:.76rem;padding:4px 10px;min-height:34px}
 }
+/* world map */
+.wmap{width:100%;height:auto;display:block}
+.wmap .sea{fill:var(--wm-sea)}
+.wmap .land{fill:var(--wm-land);stroke:var(--wm-edge);stroke-width:.4;stroke-linejoin:round}
+.wmap .hit{fill:transparent;cursor:pointer}
+.wmap .dot{fill:var(--surface);stroke:var(--ink);stroke-width:1.1;pointer-events:none}
+.wmap .dot.on{fill:var(--accent);stroke:var(--accent)}
+.wmap .dk{font:700 6.2px var(--f-body);fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:var(--wm-sea);stroke-width:1.6px}
+.wmap .ref circle{fill:var(--muted)}
+.wmap .ref text{font:600 5.6px var(--f-body);fill:var(--muted);paint-order:stroke;stroke:var(--wm-sea);stroke-width:1.6px}
+.wmap .okr{fill:none;stroke:var(--ok);stroke-width:1.6;pointer-events:none}
+.wmap .badr{fill:none;stroke:var(--bad);stroke-width:1.4;stroke-dasharray:2 1.5;pointer-events:none}
+.wmap .okt{font:700 5.6px var(--f-body);fill:var(--ok);paint-order:stroke;stroke:var(--wm-sea);stroke-width:1.6px;pointer-events:none}
+.wmap-box{border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:720px;min-width:0}
+/* saved classes */
+.saved-list{display:grid;gap:10px}
+.saved-btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);min-height:44px}
+.saved-btn:hover{border-color:var(--accent)}
+.saved-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.saved-btn b{font-family:var(--f-display);font-size:1.1rem}
+.saved-btn span{color:var(--muted);font-size:.9rem}
 </style>
 </head>
 <body>
@@ -396,11 +421,12 @@ td.pc.nd{color:var(--muted);font-style:italic;font-size:.9em}
       </form>
       <ul class="parts-list" id="partsList"></ul>
       <div class="rules">
-        <div class="key"><b>24-hour time.</b> Type times as four digits, with or without a colon, for example <span class="ex"><code>0705</code></span> or <span class="ex"><code>19:45</code></span>. Do not add am or pm.</div>
+        <div class="key"><b>24-hour time.</b> Type times as four digits, with or without a colon, for example <span class="ex"><code>0640</code></span> or <span class="ex"><code>17:50</code></span>. Do not add am or pm.</div>
         <div class="key"><b>UTC.</b> UTC is the world's reference time. Perth is <b>UTC+8</b>, which means 8 hours ahead of UTC. A city with a <b>bigger</b> UTC number is <b>ahead</b>. A city with a <b>smaller</b> UTC number is <b>behind</b>.</div>
         <div class="key"><b>Crossing midnight.</b> If your answer goes past midnight, the day changes. Going forward past 2400 is the next day. Going back past 0000 is the day before.</div>
         <div class="key"><b>Fractions of an hour.</b> When there are two boxes, write the fraction first, then in simplest form. Example: 30 minutes = <span class="ex"><code>30/60</code></span> = <span class="ex"><code>1/2</code></span> of an hour.</div>
-        <div class="key"><b>Interactive questions.</b> Tap a button to choose. On the number line, tap a city, then tap its place. On the map, tap a state to select it. To set a clock or time, use the buttons or the slider. To match or put things in order, tap one item, then the next.</div>
+        <div class="key"><b>Calculator allowed.</b> You may use a calculator, but most questions are easier to work out in your head.</div>
+        <div class="key"><b>Interactive questions.</b> Tap a button to choose. On the world map and the number line, tap a city, then tap its place. On the Australia map, tap a state to select it. To set a clock or time, use the buttons or the slider. To match or put things in order, tap one item, then the next.</div>
       </div>
       <div class="nav"><span></span><button class="btn primary" id="startBtn" disabled>Start the task</button></div>
     </div>
@@ -431,23 +457,29 @@ td.pc.nd{color:var(--muted);font-style:italic;font-size:.9em}
 
 <!-- ================= TEACHER SCREEN ================= -->
 <main class="wrap" id="teacher" hidden>
-  <section id="t-setup">
+  <section id="t-setup" style="display:grid;gap:18px">
     <div class="hero">
       <h1>Time Zones Review</h1>
-      <p class="muted">Teacher screen. Start a session for your class, share the student link, and watch results arrive live on this screen.</p>
+      <p class="muted">Teacher screen. Start a class, share the student link, and watch results arrive live on this screen.</p>
     </div>
     <div class="panel">
       <div class="panel-head"><h2>Start a class</h2><p class="muted">Type your class, then press Start.</p></div>
       <form class="form" id="tForm" autocomplete="off">
         <div class="field"><label for="tcl">Class</label><input id="tcl" maxlength="20" placeholder="Year.Class (e.g. 9.1)"></div>
       </form>
-      <p class="muted">Results stay on this laptop until you press <strong>Clear</strong>, or for 14 days after you start the class. Results pass through Firebase and are deleted as soon as they arrive.</p>
-      <p class="muted" id="expiredMsg" role="status" hidden>The last class's results were removed automatically after 14 days.</p>
+      <p class="muted">Results stay on this laptop until you press <strong>Clear</strong>, or for 14 days after you start the class.<br>Results pass through Firebase and are deleted as soon as they arrive.</p>
+      <p class="muted" id="expiredMsg" role="status" hidden></p>
       <div class="nav"><span></span><button class="btn primary" id="tStart" disabled>Start</button></div>
+    </div>
+    <div class="panel" id="savedPanel">
+      <div class="panel-head"><h2>Your saved classes</h2><p class="muted">Open a class to see its link and results again.</p></div>
+      <div class="saved-list" id="savedList"></div>
+      <p class="muted" id="noSaved">No saved classes yet.</p>
     </div>
   </section>
 
   <section id="t-live" hidden style="display:grid;gap:18px">
+    <div class="no-print"><button class="btn" id="allBtn" type="button">← All classes</button></div>
     <div class="panel no-print">
       <div class="panel-head"><span class="eyebrow">Student link</span><h2 id="tLinkTitle">Share this link with your class</h2>
         <p class="muted">Display this link or paste it into Teams, Connect or OneNote. Keep this tab open during the lesson.</p></div>
@@ -462,7 +494,7 @@ td.pc.nd{color:var(--muted);font-style:italic;font-size:.9em}
       <div class="print-title" id="printTitle"></div>
       <div class="res-head no-print">
         <h2 id="tResTitle">Live results</h2>
-        <span class="counts" id="counts">0 joined · 0 finished</span>
+        <span class="counts" id="counts">0 students · 0 finished</span>
         <span class="conn wait" id="conn" role="status"><span class="dot"></span><span id="connText">Connecting…</span></span>
       </div>
       <div class="res-wrap"><table class="res" id="resTable"></table></div>
@@ -471,7 +503,7 @@ td.pc.nd{color:var(--muted);font-style:italic;font-size:.9em}
         <button class="btn" id="dlBtn" type="button">Download results</button>
         <button class="btn" id="printBtn" type="button">Print</button>
         <button class="btn danger" id="clearBtn" type="button">Clear</button>
-        <button class="btn" id="newRoomBtn" type="button" hidden>Start with a new room code</button>
+        <button class="btn" id="newRoomBtn" type="button" hidden>Make a new link</button>
       </div>
       <div class="confirm no-print" id="clearConfirm" hidden>
         <span>Clear all results for this class? This cannot be undone. Download them first if you need them.</span>
@@ -488,47 +520,43 @@ const TASK_SLUG = "time-zones-review";       // also the GitHub repository name
 const TASK_TITLE = "Time Zones Review";
 const SUGGESTED_MINUTES = 20;
 const PART_NAMES = ["12/24-hour", "Australia", "World & UTC", "UTC calcs", "Durations", "Real world"];
+const $ = id => document.getElementById(id);
 
-/* ---------- Which page: no room code = teacher screen; ?room=… = student page ---------- */
+// Live connection, saved classes, retakes and resume for review tasks.
+// Paste into the task's inline <script> (it is not a separate file on GitHub). No Firebase SDK, no PeerJS.
+// The page must define, before this code:
+//   TASK_SLUG   the repository name, e.g. "surds-review"
+//   PART_NAMES  short part names, e.g. ["Simplify", "Expand"]
+// and these hooks (they draw the screen; this file never touches the page itself):
+//   onTable()              teacher: redraw the results table from TS
+//   onConn(state)          teacher: "wait" | "live" | "off" | "taken"
+//   onExpired(classes)     teacher: class names just removed after 14 days
+//   onSendStatus(sent)     student: true = the teacher's screen has everything for this attempt
+
+/* ---------- Shared ---------- */
+const FB = { key: "AIzaSyB6j84RQmvP6kDgtduqy1A6cVq-6mCDUVI", db: "https://dw-maths-live-default-rtdb.asia-southeast1.firebasedatabase.app", path: "reviews" };
+const AUTH_URL = "https://identitytoolkit.googleapis.com/v1/", TOKEN_URL = "https://securetoken.googleapis.com/v1/";
 const params = new URLSearchParams(location.search);
 const ROOM = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
 const LINK_CLASS = (params.get("class") || "").trim().slice(0, 20);
 const MODE = ROOM ? "student" : "teacher";
-const $ = id => document.getElementById(id);
+const DAY_MS = 24 * 60 * 60 * 1000, KEEP_MS = 14 * DAY_MS;
 
-/* ---------- Saved in this browser only (wrapped so blocked storage never breaks the page) ---------- */
+// All dw-maths.github.io tasks share one browser storage, so every key starts with TASK_SLUG + ":".
 const store = {
   get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
-  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+  keys(prefix) { try { return Object.keys(localStorage).filter(k => k.startsWith(prefix)); } catch (e) { return []; } }
 };
-// Results stay on this laptop until Clear, or for 14 days after the class started.
-const KEEP_MS = 14 * 24 * 60 * 60 * 1000;
-function purgeExpired() {
-  let removedCurrent = false;
-  try {
-    const now = Date.now(), cur = store.get(TASK_SLUG + ":current-room");
-    Object.keys(localStorage).forEach(k => {
-      if (k.startsWith(TASK_SLUG + ":room:")) {
-        const v = store.get(k);
-        if (!v || typeof v.created !== "number" || now - v.created > KEEP_MS) {
-          localStorage.removeItem(k);
-          if (MODE === "teacher") tFbDel(v && v.room ? v.room : k.split(":").pop());
-          if (v && v.room === cur) removedCurrent = true;
-        }
-      } else if (k.startsWith(TASK_SLUG + ":outbox:")) {
-        const v = store.get(k);
-        if (!v || typeof v.savedAt !== "number" || now - v.savedAt > KEEP_MS) localStorage.removeItem(k);
-      }
-    });
-    if (cur && !store.get(TASK_SLUG + ":room:" + cur)) localStorage.removeItem(TASK_SLUG + ":current-room");
-  } catch (e) {}
-  return removedCurrent;
+const ID_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no I, L, O, 0, 1
+function randCode(n) {
+  const r = new Uint32Array(n);
+  try { crypto.getRandomValues(r); } catch (e) { for (let i = 0; i < n; i++) r[i] = Math.floor(Math.random() * 1e9); }
+  return Array.from(r, x => ID_ABC[x % ID_ABC.length]).join("");
 }
-// Live connection: Firebase Realtime Database over plain HTTPS, so it works across the staff and student wireless networks.
-// Students post their results; the teacher's screen reads them and deletes each one as soon as it arrives.
-const FB = { key: "AIzaSyB6j84RQmvP6kDgtduqy1A6cVq-6mCDUVI", db: "https://dw-maths-live-default-rtdb.asia-southeast1.firebasedatabase.app", path: "tzr" };
-const AUTH_URL = "https://identitytoolkit.googleapis.com/v1/", TOKEN_URL = "https://securetoken.googleapis.com/v1/";
+const nameKey = n => String(n || "").trim().replace(/\s+/g, " ").toLowerCase();
+
 function fbUrl(p, tok) { return FB.db + "/" + FB.path + "/" + p + ".json" + (tok ? "?auth=" + encodeURIComponent(tok) : ""); }
 async function fbReq(method, p, body, tok) {
   const o = { method, cache: "no-store" }; if (body !== undefined) o.body = JSON.stringify(body);
@@ -536,85 +564,62 @@ async function fbReq(method, p, body, tok) {
   if (!r.ok) { const e = new Error("fb " + r.status); e.status = r.status; throw e; }
   return r.json();
 }
-function fbMsg(d) { const p = JSON.stringify(d); return p.length < 5900 ? { p, t: Date.now() } : null; }
-const liveLibReady = () => true;
-const ID_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no I, L, O, 0, 1
-function uid(n) { const r = new Uint32Array(n); try { crypto.getRandomValues(r); } catch (e) { for (let i = 0; i < n; i++) r[i] = Math.floor(Math.random() * 1e9); } let s = ""; for (let i = 0; i < n; i++) s += ID_ABC[r[i] % ID_ABC.length]; return s; }
+function fbMsg(d, max = 5900) { const p = JSON.stringify(d); return p.length < max ? { p, t: Date.now() } : null; }
 
-/* =====================================================================
-   TEACHER SCREEN
-   ===================================================================== */
-const CUR_KEY = TASK_SLUG + ":current-room";
-const roomKey = r => TASK_SLUG + ":room:" + r;
-let TS = null;                 // { room, cls, created, rows: { key: row } }
-let tRetry = 0, tTimer = null;
+/* ---------- Teacher: classes saved in this browser ---------- */
+const CUR_KEY = TASK_SLUG + ":current-room", roomKey = r => TASK_SLUG + ":room:" + r;
+const T_AUTH = TASK_SLUG + ":fb-auth", T_DEL = TASK_SLUG + ":fb-delete";
+let TS = null; // the open class: { room, cls, created, rows: { nameKey: row } }
+let tRetry = 0, tTimer = null, tES = null, tTok = null, tTokExp = 0;
+const tSeen = {};
 
-function newRoomCode() {
-  const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
-  let s = "";
-  const r = new Uint32Array(6);
-  try { crypto.getRandomValues(r); } catch (e) { for (let i = 0; i < 6; i++) r[i] = Math.floor(Math.random() * 1e9); }
-  for (let i = 0; i < 6; i++) s += A[r[i] % A.length];
-  return s;
+function saveTS() { if (TS) { store.set(roomKey(TS.room), TS); store.set(CUR_KEY, TS.room); } }
+function savedClasses() { return store.keys(TASK_SLUG + ":room:").map(k => store.get(k)).filter(v => v && v.room && v.rows).sort((a, b) => b.created - a.created); }
+function studentLink() { return location.origin + location.pathname + "?room=" + TS.room + "&class=" + encodeURIComponent(TS.cls); }
+function startClass(cls) { TS = { room: randCode(6), cls: String(cls).trim().slice(0, 20), created: Date.now(), rows: {} }; saveTS(); tRetry = 0; tListen(); }
+function openClass(room) { const v = store.get(roomKey(room)); if (!v) return false; TS = v; saveTS(); tRetry = 0; tListen(); return true; }
+function closeClass() { tStop(); TS = null; store.del(CUR_KEY); } // "All classes": results stay saved
+function clearClass() { if (!TS) return; const r = TS.room; closeClass(); store.del(roomKey(r)); tFbDel(r); }
+function newLink() { if (!TS) return; const old = TS.room; TS.room = randCode(6); saveTS(); store.del(roomKey(old)); tFbDel(old); tRetry = 0; tListen(); } // keeps the results and the start date
+function purgeClasses() {
+  const gone = [];
+  store.keys(TASK_SLUG + ":room:").forEach(k => {
+    const v = store.get(k);
+    if (v && typeof v.created === "number" && Date.now() - v.created <= KEEP_MS) return;
+    store.del(k); tFbDel(k.split(":").pop()); if (v && v.cls) gone.push(v.cls);
+  });
+  if (TS && !store.get(roomKey(TS.room))) closeClass();
+  if (gone.length) onExpired(gone);
 }
-function saveTS() { if (!TS) return; store.set(roomKey(TS.room), TS); store.set(CUR_KEY, TS.room); }
-const nameKey = n => String(n || "").trim().replace(/\s+/g, " ").toLowerCase();
-const pctNum = v => (typeof v === "number" ? Math.round(v * 100) : null);
-const band = p => (p === null ? "" : p >= 76 ? "g" : p >= 50 ? "o" : "r");
-const timeStr = ms => { try { return new Date(ms).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } };
-const dateStr = ms => { const d = new Date(ms); return String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + d.getFullYear(); };
+function teacherInit() { // call once when MODE === "teacher"; reopens the class that was open before a refresh
+  purgeClasses(); tFbDelRun();
+  setInterval(() => { purgeClasses(); tFbDelRun(); }, 60 * 1000);
+  const cur = store.get(CUR_KEY); if (cur) openClass(cur);
+}
 
-function studentLink() {
-  const base = (location.origin && location.origin !== "null" ? location.origin + location.pathname : location.href.split(/[?#]/)[0]);
-  return base + "?room=" + TS.room + "&class=" + encodeURIComponent(TS.cls);
+/* ---------- Teacher: one row per student (first name, any device), showing the latest attempt ---------- */
+function storeProgress(d) {
+  const name = String(d.name || "").trim().replace(/\s+/g, " ").slice(0, 40); if (!name) return;
+  const key = nameKey(name), now = Date.now(), att = String(d.id || "").slice(0, 40), seq = Number(d.seq) || 0;
+  const started = typeof d.startedAt === "number" ? Math.min(d.startedAt, now) : now;
+  const blank = () => ({ parts: PART_NAMES.map(() => null), overall: null, finished: false, endedEarly: false, submittedAt: null, seq: 0 });
+  let row = TS.rows[key];
+  if (!row) row = TS.rows[key] = Object.assign({ name, joined: now, attempts: 0, seen: [], attempt: null, attemptStart: 0 }, blank());
+  if (!row.seen.includes(att)) { row.seen.push(att); if (row.seen.length > 50) row.seen.shift(); row.attempts++; }
+  if (att !== row.attempt) {
+    if (row.attempt && started < row.attemptStart) { saveTS(); onTable(); return; } // an older attempt arriving late: counted, not shown
+    Object.assign(row, blank(), { attempt: att, attemptStart: started });
+  } else if (seq <= row.seq) return; // a resend, or an older update arriving late
+  const ok = v => typeof v === "number" && v >= 0 && v <= 1;
+  row.name = name; row.seq = seq;
+  row.parts = PART_NAMES.map((_, i) => (Array.isArray(d.parts) && ok(d.parts[i]) ? d.parts[i] : null));
+  row.overall = ok(d.overall) ? d.overall : null;
+  row.finished = !!d.finished; row.endedEarly = !!(d.finished && d.endedEarly);
+  row.submittedAt = d.finished ? (typeof d.submittedAt === "number" ? d.submittedAt : now) : null;
+  saveTS(); onTable();
 }
 
-function teacherInit() {
-  $("teacher").hidden = false;
-  if (purgeExpired()) $("expiredMsg").hidden = false;
-  tFbDelRun();
-  setInterval(() => { if (TS && typeof TS.created === "number" && Date.now() - TS.created > KEEP_MS) { endClass(); $("expiredMsg").hidden = false; } }, 60 * 1000);
-  const cur = store.get(CUR_KEY);
-  const saved = cur ? store.get(roomKey(cur)) : null;
-  if (saved && saved.room && saved.rows) { TS = saved; showLive(); } else showSetup();
-}
-function showSetup() {
-  $("t-setup").hidden = false; $("t-live").hidden = true;
-  $("tcl").value = ""; $("tStart").disabled = true;
-}
-$("tcl").addEventListener("input", () => $("tStart").disabled = !$("tcl").value.trim());
-$("tForm").addEventListener("submit", e => { e.preventDefault(); if ($("tcl").value.trim()) $("tStart").click(); });
-$("tStart").addEventListener("click", () => {
-  const cls = $("tcl").value.trim().slice(0, 20);
-  if (!cls) return;
-  TS = { room: newRoomCode(), cls, created: Date.now(), rows: {} };
-  $("expiredMsg").hidden = true;
-  saveTS(); showLive();
-});
-function showLive() {
-  $("t-setup").hidden = true; $("t-live").hidden = false;
-  $("linkOut").value = studentLink();
-  $("tLinkTitle").textContent = "Share this link with " + TS.cls;
-  $("tResTitle").textContent = "Live results · " + TS.cls;
-  $("printTitle").textContent = TASK_TITLE + " · " + TS.cls + " · " + new Date().toLocaleDateString("en-AU");
-  $("newRoomBtn").hidden = true;
-  renderTable();
-  startTeacherLive();
-}
-$("copyBtn").addEventListener("click", () => {
-  const txt = $("linkOut").value, done = () => { $("copyMsg").textContent = "Copied"; setTimeout(() => $("copyMsg").textContent = "", 2500); };
-  const fallback = () => { const i = $("linkOut"); i.focus(); i.select(); try { document.execCommand("copy"); done(); } catch (e) { $("copyMsg").textContent = "Select the link and copy it"; } };
-  try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (e) { fallback(); }
-});
-
-function setConn(state, text) {
-  const c = $("conn");
-  c.className = "conn " + ({ live: "live", wait: "wait", bad: "bad" }[state] || "wait");
-  $("connText").textContent = text;
-}
-// This laptop signs in to Firebase anonymously (no account needed) so only it can read and delete its class's results.
-const T_AUTH = TASK_SLUG + ":fb-auth", T_DEL = TASK_SLUG + ":fb-del";
-let tTok = null, tTokExp = 0, tES = null;
+/* ---------- Teacher: Firebase (anonymous sign-in, so only this browser can read and delete its classes) ---------- */
 async function tAuth() {
   if (tTok && Date.now() < tTokExp - 300000) return tTok;
   const a = store.get(T_AUTH);
@@ -628,16 +633,16 @@ async function tAuth() {
   const j = await r.json(); store.set(T_AUTH, { rt: j.refreshToken, uid: j.localId });
   tTok = j.idToken; tTokExp = Date.now() + (Number(j.expiresIn) || 3600) * 1000; return tTok;
 }
-function teacherBackoff() { return Math.min(30000, 2000 * 2 ** Math.min(tRetry, 4)); }
 function tStop() { clearTimeout(tTimer); if (tES) { try { tES.close(); } catch (e) {} tES = null; } }
-function tReply(room, dev, x) { const m = fbMsg(x); if (!m) return; tAuth().then(tok => fbReq("POST", room + "/out/" + dev, m, tok)).catch(() => {}); }
-const tSeen = {};
 function tHandle(room, key, msg) {
   if (!msg || !TS || TS.room !== room || tSeen[key]) return;
   tSeen[key] = 1;
   let d = null; try { d = JSON.parse(msg.p); } catch (e) {}
-  const dev = d && typeof d.device === "string" && /^[A-Z2-9]{10}$/.test(d.device) ? d.device : null;
-  if (d && dev) onStudentData({ send: x => tReply(room, dev, x) }, d);
+  if (d && d.type === "progress" && d.task === TASK_SLUG && /^[A-Z2-9]{10}$/.test(d.device || "")) {
+    storeProgress(d);
+    const m = fbMsg({ type: "ack", id: d.id, seq: d.seq }, 1900);
+    tAuth().then(tok => fbReq("POST", room + "/out/" + d.device, m, tok)).catch(() => {});
+  }
   tAuth().then(tok => fbReq("DELETE", room + "/in/" + key, undefined, tok)).catch(() => { delete tSeen[key]; });
 }
 function tOnEv(es, room, e) {
@@ -648,35 +653,29 @@ function tOnEv(es, room, e) {
   if (!parts.length) { if (v.data && typeof v.data === "object") for (const k of Object.keys(v.data)) tHandle(room, k, v.data[k]); }
   else if (parts.length === 1 && e.type === "put" && v.data && typeof v.data === "object") tHandle(room, parts[0], v.data);
 }
-const OFF_MSG = "Can't reach Firebase. Check the internet connection. Trying again…";
-async function startTeacherLive() {
-  tStop(); if (!tRetry) setConn("wait", "Connecting…"); // while retrying, keep showing the red message
-  if (!TS) return;
-  const room = TS.room;
+async function tListen() {
+  tStop(); if (!TS) return;
+  if (!tRetry) onConn("wait");
+  const room = TS.room, here = () => TS && TS.room === room;
+  const later = () => { onConn("off"); tTimer = setTimeout(tListen, Math.min(30000, 2000 * 2 ** Math.min(tRetry++, 4))); };
   try {
-    const tok = await tAuth();
-    if (!TS || TS.room !== room) return;
-    const a = store.get(T_AUTH) || {};
-    try { await fbReq("PUT", room + "/owner", a.uid, tok); }
-    catch (e) { if (e.status === 401 || e.status === 403) { setConn("bad", "This class's link belongs to another browser or laptop. Press 'Start with a new room code' to make a new link."); $("newRoomBtn").hidden = false; return; } throw e; }
-    if (!TS || TS.room !== room) return;
-    $("newRoomBtn").hidden = true;
+    const tok = await tAuth(); if (!here()) return;
+    try { await fbReq("PUT", room + "/owner", (store.get(T_AUTH) || {}).uid, tok); }
+    catch (e) { if (here() && (e.status === 401 || e.status === 403)) { onConn("taken"); return; } throw e; }
+    if (!here()) return;
+    tStop();
     const es = new EventSource(fbUrl(room + "/in", tok)); tES = es;
-    es.addEventListener("open", () => { if (es !== tES) return; tRetry = 0; setConn("live", "Live: students can join"); });
+    es.addEventListener("open", () => { if (es === tES) { tRetry = 0; onConn("live"); } });
     es.addEventListener("put", e => tOnEv(es, room, e)); es.addEventListener("patch", e => tOnEv(es, room, e));
-    const again = d => { if (es !== tES) return; tStop(); setConn("bad", OFF_MSG); tTimer = setTimeout(startTeacherLive, d); };
-    es.addEventListener("auth_revoked", () => { tTok = null; again(500); });
-    es.addEventListener("cancel", () => { tTok = null; again(3000); });
-    es.onerror = () => again(teacherBackoff(tRetry++));
-    tTimer = setTimeout(() => { if (es === tES) { tTok = null; startTeacherLive(); } }, Math.max(60000, tTokExp - Date.now() - 360000));
-  } catch (e) {
-    if (!TS || TS.room !== room) return;
-    setConn("bad", OFF_MSG); tTimer = setTimeout(startTeacherLive, teacherBackoff(tRetry++));
-  }
+    const drop = () => { if (es !== tES) return; tStop(); later(); };
+    es.addEventListener("auth_revoked", () => { tTok = null; drop(); });
+    es.addEventListener("cancel", () => { tTok = null; drop(); });
+    es.onerror = drop;
+    tTimer = setTimeout(() => { if (es === tES) { tTok = null; tListen(); } }, Math.max(60000, tTokExp - Date.now() - 360000));
+  } catch (e) { if (here()) later(); }
 }
-window.addEventListener("online", () => { if (MODE === "teacher" && TS && !tES) { tRetry = 0; startTeacherLive(); } });
-// Remove a class from Firebase (Clear, new room code, or 14-day removal); retried later if offline.
-function tFbDel(room) { if (!room || !/^[A-Z2-9]{6}$/.test(room)) return; const L = store.get(T_DEL) || []; if (L.indexOf(room) < 0) { L.push(room); store.set(T_DEL, L); } tFbDelRun(); }
+// Remove a class from Firebase (Clear, new link or 14-day removal); retried later if this laptop is offline.
+function tFbDel(room) { if (!/^[A-Z2-9]{6}$/.test(room || "")) return; const L = store.get(T_DEL) || []; if (!L.includes(room)) { L.push(room); store.set(T_DEL, L); } tFbDelRun(); }
 async function tFbDelRun() {
   const L = store.get(T_DEL) || []; if (!L.length) return;
   let tok; try { tok = await tAuth(); } catch (e) { return; }
@@ -684,43 +683,130 @@ async function tFbDelRun() {
   for (const room of L.slice()) { try { await fbReq("DELETE", room, undefined, tok); done(room); } catch (e) { if (e.status === 401 || e.status === 403) done(room); } }
 }
 
-$("newRoomBtn").addEventListener("click", () => {
-  if (!TS) return;
-  const old = TS.room;
-  TS.room = newRoomCode();
-  store.del(roomKey(old)); saveTS(); tFbDel(old);
-  tRetry = 0; showLive();
+/* ---------- Student: attempt, resume after a refresh, timer that ignores time away ---------- */
+const DEVICE_KEY = TASK_SLUG + ":device", OUTBOX = TASK_SLUG + ":outbox:" + ROOM;
+const resumeKey = name => TASK_SLUG + ":resume:" + ROOM + ":" + nameKey(name);
+const deviceId = (() => { if (MODE !== "student") return ""; const d = store.get(DEVICE_KEY); if (typeof d === "string" && /^[A-Z2-9]{10}$/.test(d)) return d; const n = randCode(10); store.set(DEVICE_KEY, n); return n; })();
+let AT = null; // this attempt: { id, name, cls, startedAt, seq, activeMs, answers, savedAt }
+let runFrom = 0;
+// Press Start: returns the saved answers to put back (same device, same first name, not finished), or null for a new attempt.
+function beginAttempt(name, cls) {
+  const s = store.get(resumeKey(name));
+  const resumed = !!(s && s.id && Date.now() - s.savedAt <= KEEP_MS);
+  AT = resumed ? s : { id: Date.now().toString(36) + randCode(6), startedAt: Date.now(), seq: 0, activeMs: 0, answers: null };
+  AT.name = String(name).trim(); AT.cls = cls; runFrom = Date.now();
+  return resumed ? AT.answers : null;
+}
+function activeMs() { return AT ? AT.activeMs + (runFrom ? Date.now() - runFrom : 0) : 0; }
+// Call after every answer change, every Check answers and from the 1-second tick (about every 5 s). answers = anything JSON.
+function saveResume(answers) {
+  if (!AT || !runFrom) return;
+  AT.activeMs = activeMs(); runFrom = Date.now(); AT.answers = answers; AT.savedAt = Date.now();
+  store.set(resumeKey(AT.name), AT);
+}
+function finishAttempt() { AT.activeMs = activeMs(); runFrom = 0; store.del(resumeKey(AT.name)); } // on Submit or End: nothing left to resume
+
+/* ---------- Student: sending (whole progress each time, kept and resent until the teacher's screen confirms) ---------- */
+let boxMem = {}, stBusy = false; const tries = {};
+function box() { return store.get(OUTBOX) || boxMem; }
+function setBox(b) { boxMem = b; store.set(OUTBOX, b); }
+function allSent() { return !AT || !box()[AT.id]; }
+// parts: 0-1 for each checked part, null if not checked. overall: null until finished.
+function sendProgress(parts, finished, endedEarly) {
+  const r4 = x => Math.round(x * 10000) / 10000, done = parts.filter(v => typeof v === "number");
+  const overall = finished && done.length ? r4(done.reduce((a, b) => a + b, 0) / done.length) : null; // average of the checked parts' percentages
+  const now = Date.now(), b = box();
+  b[AT.id] = { type: "progress", task: TASK_SLUG, id: AT.id, seq: ++AT.seq, device: deviceId, name: AT.name, cls: AT.cls, startedAt: AT.startedAt, parts: parts.map(v => (typeof v === "number" ? r4(v) : null)), overall, finished: !!finished, endedEarly: !!endedEarly, submittedAt: finished ? now : null, savedAt: now };
+  if (!finished) store.set(resumeKey(AT.name), Object.assign({}, AT, { savedAt: now }));
+  setBox(b); delete tries[AT.id]; onSendStatus(false); stTick();
+  return overall;
+}
+async function stTick() {
+  if (MODE !== "student" || stBusy || !/^[A-Z2-9]{6}$/.test(ROOM) || !Object.keys(box()).length) return;
+  stBusy = true;
+  try {
+    for (const o of Object.values(box())) {
+      const t = tries[o.id] || (tries[o.id] = { n: 0, next: 0 });
+      if (Date.now() < t.next) continue;
+      t.next = Date.now() + Math.min(30000, 8000 * 2 ** t.n++);
+      const m = fbMsg(o); if (m) try { await fbReq("POST", ROOM + "/in", m); } catch (e) {}
+    }
+    let got = null; try { got = await fbReq("GET", ROOM + "/out/" + deviceId); } catch (e) {}
+    for (const k of Object.keys(got || {})) {
+      let d = null; try { d = JSON.parse(got[k].p); } catch (e) {}
+      fbReq("DELETE", ROOM + "/out/" + deviceId + "/" + k).catch(() => {});
+      const b = box(); if (d && d.type === "ack" && b[d.id] && d.seq >= b[d.id].seq) { delete b[d.id]; setBox(b); }
+    }
+  } finally { stBusy = false; }
+  if (AT) onSendStatus(allSent());
+}
+function studentInit() { // call once when MODE === "student"; also sends anything left over from an earlier visit
+  store.keys(TASK_SLUG + ":resume:").forEach(k => { const v = store.get(k); if (!v || !(Date.now() - v.savedAt <= KEEP_MS)) store.del(k); });
+  store.keys(TASK_SLUG + ":outbox:").forEach(k => { const b = store.get(k) || {}; Object.keys(b).forEach(i => { if (!(Date.now() - b[i].savedAt <= KEEP_MS)) delete b[i]; }); if (Object.keys(b).length) store.set(k, b); else store.del(k); });
+  stTick(); setInterval(stTick, 2000);
+}
+window.addEventListener("online", () => {
+  if (MODE === "teacher") { if (TS) { tRetry = 0; tListen(); } tFbDelRun(); }
+  else { Object.keys(tries).forEach(k => delete tries[k]); stTick(); }
 });
 
-function onStudentData(conn, d) {
-  if (!d || d.type !== "progress" || !TS) return;
-  const name = String(d.name || "").trim().replace(/\s+/g, " ").slice(0, 40);
-  if (!name) return;
-  // One row per student, matched by first name on any device (capitals and extra spaces ignored).
-  // Each retake replaces the scores with the newest attempt; Attempts counts how many they have started.
-  const key = nameKey(name);
-  const now = Date.now();
-  const att = String(d.id || "").slice(0, 40);
-  const started = typeof d.startedAt === "number" ? d.startedAt : now;
-  const blank = () => ({ parts: [null, null, null, null, null, null], overall: null, finished: false, endedEarly: false, submittedAt: null });
-  let row = TS.rows[key];
-  if (!row) row = TS.rows[key] = Object.assign({ name, joined: now, attempts: 0, seen: [], attempt: null, attemptStart: 0 }, blank());
-  if (!Array.isArray(row.seen)) row.seen = [];
-  if (!row.seen.includes(att)) { row.seen.push(att); if (row.seen.length > 50) row.seen.shift(); row.attempts = (row.attempts || 0) + 1; }
-  if (att !== row.attempt) {
-    if (row.attempt && started < row.attemptStart) { try { conn.send({ type: "ack", id: d.id, seq: d.seq }); } catch (e) {} saveTS(); renderTable(); return; } // an older attempt: counted, but its scores are not shown
-    Object.assign(row, blank(), { attempt: att, attemptStart: started });
-  }
-  row.name = name;
-  (Array.isArray(d.parts) ? d.parts : []).slice(0, 6).forEach((v, i) => { if (typeof v === "number" && v >= 0 && v <= 1) row.parts[i] = v; });
-  if (typeof d.overall === "number" && d.overall >= 0 && d.overall <= 1) row.overall = d.overall;
-  if (d.finished && d.endedEarly) row.endedEarly = true;
-  if (d.finished) { row.finished = true; if (!row.submittedAt) row.submittedAt = typeof d.submittedAt === "number" ? d.submittedAt : now; }
-  row.updated = now;
-  saveTS(); renderTable();
-  try { conn.send({ type: "ack", id: d.id, seq: d.seq }); } catch (e) {}
+/* =====================================================================
+   TEACHER SCREEN (hooks used by the connection code: onTable, onConn, onExpired)
+   ===================================================================== */
+const pctNum = v => (typeof v === "number" ? Math.round(v * 100) : null);
+const band = p => (p === null ? "" : p >= 76 ? "g" : p >= 50 ? "o" : "r");
+const timeStr = ms => { try { return new Date(ms).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } };
+const dateStr = ms => { const d = new Date(ms); return String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + d.getFullYear(); };
+const shortDate = ms => { try { return new Date(ms).toLocaleDateString("en-AU", { day: "numeric", month: "short" }); } catch (e) { return ""; } };
+function onTable() { if (MODE === "teacher" && TS && !$("t-live").hidden) renderTable(); }
+function onConn(state) {
+  const c = $("conn"), t = $("connText");
+  c.className = "conn " + ({ live: "live", wait: "wait", off: "bad", taken: "bad" }[state] || "wait");
+  t.textContent = { live: "Live: students can join", wait: "Connecting…", off: "Can't reach Firebase (the live results service). Check this laptop is online. Results will arrive once it reconnects.", taken: "This class's link belongs to another browser or laptop. Press the button below to make a new link." }[state] || "Connecting…";
+  $("newRoomBtn").hidden = state !== "taken";
 }
-
+function onExpired(classes) {
+  const m = $("expiredMsg"); m.hidden = false;
+  m.textContent = (classes.length === 1 ? "Class " + classes[0] + " was" : "Classes " + classes.join(", ") + " were") + " removed automatically after 14 days.";
+  if (!TS) showSetup(); else drawSaved();
+}
+function drawSaved() {
+  const L = $("savedList"); L.replaceChildren();
+  const list = savedClasses();
+  list.forEach(c => {
+    const rows = Object.values(c.rows || {}), fin = rows.filter(r => r.finished).length;
+    const left = Math.max(0, Math.ceil((c.created + KEEP_MS - Date.now()) / DAY_MS));
+    const b = el("button", { type: "button", class: "saved-btn" }, [el("b", { text: c.cls }),
+      el("span", { text: rows.length + (rows.length === 1 ? " student · " : " students · ") + fin + " finished" }),
+      el("span", { text: "Started " + shortDate(c.created) + " · " + left + (left === 1 ? " day" : " days") + " left" })]);
+    b.addEventListener("click", () => { if (openClass(c.room)) showLive(); });
+    L.appendChild(b);
+  });
+  $("noSaved").hidden = list.length > 0;
+}
+function showSetup() {
+  $("t-setup").hidden = false; $("t-live").hidden = true; $("clearConfirm").hidden = true;
+  $("tcl").value = ""; $("tStart").disabled = true;
+  drawSaved(); window.scrollTo(0, 0);
+}
+function showLive() {
+  $("t-setup").hidden = true; $("t-live").hidden = false; $("clearConfirm").hidden = true;
+  $("linkOut").value = studentLink();
+  $("tLinkTitle").textContent = "Share this link with " + TS.cls;
+  $("tResTitle").textContent = "Live results · " + TS.cls;
+  $("printTitle").textContent = TASK_TITLE + " · " + TS.cls + " · " + new Date().toLocaleDateString("en-AU");
+  renderTable(); window.scrollTo(0, 0);
+}
+$("tcl").addEventListener("input", () => $("tStart").disabled = !$("tcl").value.trim());
+$("tForm").addEventListener("submit", e => { e.preventDefault(); if ($("tcl").value.trim()) $("tStart").click(); });
+$("tStart").addEventListener("click", () => { const cls = $("tcl").value.trim(); if (!cls) return; $("expiredMsg").hidden = true; startClass(cls); showLive(); });
+$("allBtn").addEventListener("click", () => { closeClass(); showSetup(); });
+$("newRoomBtn").addEventListener("click", () => { newLink(); showLive(); });
+$("copyBtn").addEventListener("click", () => {
+  const txt = $("linkOut").value, done = () => { $("copyMsg").textContent = "Copied"; setTimeout(() => $("copyMsg").textContent = "", 2500); };
+  const fallback = () => { const i = $("linkOut"); i.focus(); i.select(); try { document.execCommand("copy"); done(); } catch (e) { $("copyMsg").textContent = "Select the link and copy it"; } };
+  try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (e) { fallback(); }
+});
 // Sortable columns: 0 Name, 1-6 parts, 7 Overall, 8 Status, 9 Attempts, 10 Submitted.
 // First click ascending, next click descending, and so on. Blanks always go to the bottom.
 function sortKey(r, col) {
@@ -781,13 +867,14 @@ function renderTable() {
   });
   t.appendChild(body);
   const fin = rows.filter(r => r.finished).length;
-  $("counts").textContent = rows.length + " joined · " + fin + " finished";
+  $("counts").textContent = rows.length + (rows.length === 1 ? " student · " : " students · ") + fin + " finished";
   $("emptyMsg").hidden = rows.length > 0;
 }
 
 $("dlBtn").addEventListener("click", () => {
   const rows = sortedRows();
-  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  // Text starting with = + - @ gets an apostrophe so Excel treats it as text, not a formula.
+  const q = v => { let t = String(v); if (typeof v === "string" && /^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
   const header = ["Name", "Class"].concat(PART_NAMES.map((n, i) => "Part " + (i + 1) + " " + n + " (%)"), ["Overall (%)", "Status", "Attempts", "Time submitted"]);
   const lines = [header.map(q).join(",")];
   rows.forEach(r => {
@@ -805,14 +892,7 @@ $("dlBtn").addEventListener("click", () => {
 $("printBtn").addEventListener("click", () => window.print());
 $("clearBtn").addEventListener("click", () => { $("clearConfirm").hidden = false; $("clearYes").focus(); });
 $("clearNo").addEventListener("click", () => { $("clearConfirm").hidden = true; });
-$("clearYes").addEventListener("click", () => { endClass(); });
-function endClass() {
-  $("clearConfirm").hidden = true;
-  tStop();
-  if (TS) { store.del(roomKey(TS.room)); tFbDel(TS.room); }
-  store.del(CUR_KEY); TS = null;
-  showSetup();
-}
+$("clearYes").addEventListener("click", () => { clearClass(); showSetup(); });
 
 /* =====================================================================
    STUDENT PAGE (the task)
@@ -869,16 +949,21 @@ function parseFrac(s) {
   if (m && +m[3] && +m[2] < +m[3]) return { w: +m[1], n: +m[2], d: +m[3] };
   return null;
 }
-const fracOK = (s, n, d) => { const f = parseFrac(s); return !!f && Math.abs(f.w + f.n / f.d - n / d) < 1e-9; };
-const simpOK = (s, n, d) => { const f = parseFrac(s); return fracOK(s, n, d) && gcd(f.n, f.d) === 1; };
+// First fraction box: any equal fraction, or a decimal or percentage within 0.006 (e.g. 0.25 or 25% for 1/4).
+function decVal(s) { let t = clean(s).replace(/\s+/g, ""), pc = false; if (t.endsWith("%")) { pc = true; t = t.slice(0, -1); } if (!/^\d*\.?\d+$/.test(t)) return null; return pc ? +t / 100 : +t; }
+const fracOK = (s, n, d) => { const f = parseFrac(s); if (f) return Math.abs(f.w + f.n / f.d - n / d) < 1e-9; const v = decVal(s); return v !== null && Math.abs(v - n / d) <= 0.006; };
+const simpOK = (s, n, d) => { const f = parseFrac(s); return !!f && fracOK(s, n, d) && gcd(f.n, f.d) === 1; }; // simplest form must be a fraction
 
 /* ---------- State ---------- */
 let endedEarly = false;
-let started = false, submitted = false, startTime = 0, endTime = 0;
+let started = false, submitted = false;
 const checked = {};
 const isLocked = p => submitted || !!checked[p];
 const Q = [];
 const reg = item => (Q.push(item), item);
+// Every answer widget registers how to save and restore its answer, so a refresh can carry on.
+const STATE = [];
+const regState = (get, set) => STATE.push({ get, set });
 let qn = 0;
 function qBlock(host, text, tag) {
   const n = ++qn;
@@ -918,6 +1003,7 @@ function choice(p, host, opts, ans, mathy) {
     box.appendChild(b); return [b, o];
   });
   host.appendChild(box);
+  regState(() => v, x => { v = opts.includes(x) ? x : null; btns.forEach(([bb, vv]) => bb.setAttribute("aria-pressed", vv === v)); });
   return { box, ok: () => v === ans, answered: () => v !== null,
     annotate() { btns.forEach(([b, val]) => { if (val === ans) b.classList.add("should"); else if (val === v) b.classList.add("wrong"); }); } };
 }
@@ -926,8 +1012,13 @@ function choiceItem(p, host, opts, ans, fbHost, fbHtml, mathy) {
   return reg({ part: p, max: 1, mark: () => c.ok() ? 1 : 0, answered: c.answered, blanks: () => c.answered() ? [] : [c.box],
     annotate(s) { c.annotate(); if (!s && fbHtml && fbHost) fbHost.appendChild(fbBox(fbHtml)); } });
 }
-function box(label, cls, ph) { return el("input", { class: "box " + (cls || ""), inputmode: cls === "time" ? "numeric" : "text", autocomplete: "off", placeholder: ph || "", "aria-label": label }); }
+function ibox(label, cls, ph) {
+  const i = el("input", { class: "box " + (cls || ""), inputmode: cls === "time" || cls === "num" ? "numeric" : "text", autocomplete: "off", placeholder: ph || "", "aria-label": label });
+  regState(() => i.value, v => { i.value = typeof v === "string" ? v : ""; });
+  return i;
+}
 function numItem(p, input, target, fbHost, fbHtml) {
+  input.setAttribute("inputmode", "numeric");
   return reg({ part: p, max: 1, mark: () => numOK(input.value, target) ? 1 : 0, answered: () => input.value.trim() !== "",
     blanks: () => input.value.trim() === "" ? [input] : [],
     annotate(s) { input.classList.add(s ? "okc" : "badc"); if (!s && fbHtml && fbHost) fbHost.appendChild(fbBox(fbHtml)); } });
@@ -940,7 +1031,7 @@ function timeItem(p, input, target, fbHost, fbHtml, strict) {
 }
 // Hours and minutes boxes together: one mark when both are right.
 function durRow(host, lead, label) {
-  const h = box(label + " hours", "", "h"), m = box(label + " minutes", "", "min");
+  const h = ibox(label + " hours", "num", "h"), m = ibox(label + " minutes", "num", "min");
   row(host, [txt(lead), h, unit("h"), m, unit("min")]);
   return [h, m];
 }
@@ -952,7 +1043,7 @@ function durItem(p, h, m, H, M, fbHost, fbHtml) {
 }
 // Fraction of an hour: first box any equal fraction, second box in simplest form. Two marks.
 function fracPair(p, host, lead, n, d, fbHtml) {
-  const a = box(lead + ": fraction", "frac", "?/?"), b = box(lead + ": simplest form", "frac", "simplest");
+  const a = ibox(lead + ": fraction", "frac", "?/?"), b = ibox(lead + ": simplest form", "frac", "simplest");
   row(host, [txt(lead + " ="), a, el("span", { class: "unit", text: "=" }), b, unit("of an hour")]);
   const g = gcd(n, d);
   const ia = reg({ part: p, max: 1, mark: () => fracOK(a.value, n, d) ? 1 : 0, answered: () => a.value.trim() !== "", blanks: () => a.value.trim() ? [] : [a],
@@ -976,6 +1067,7 @@ function multiItem(p, host, opts, ans, fbHtml) {
     chips.appendChild(b);
   });
   host.appendChild(chips);
+  regState(() => [...chosen], x => { chosen.clear(); (Array.isArray(x) ? x : []).forEach(o => { if (opts.includes(o)) chosen.add(o); }); [...chips.children].forEach(b => b.setAttribute("aria-pressed", chosen.has(b.textContent))); });
   const errors = () => opts.filter(o => chosen.has(o) !== ans.includes(o)).length;
   return reg({ part: p, max: 2, mark: () => Math.max(0, 2 - errors()), answered: () => chosen.size > 0, blanks: () => chosen.size ? [] : [chips],
     annotate(s) {
@@ -1054,6 +1146,7 @@ function utcLine(p, host, cities) {
     status.textContent = msg || (marked ? "" : sel === null ? "All cities placed. Tap a city button to move it." : `Now tap the line where ${cities[sel].name} goes.`);
   }
   render();
+  regState(() => place.slice(), x => { if (Array.isArray(x)) x.forEach((v, i) => { if (i < place.length) place[i] = typeof v === "number" ? clamp(v, MIN, MAX) : null; }); const nx = place.findIndex(v => v === null); sel = nx >= 0 ? nx : null; render(); });
   return cities.map((c, i) => reg({ part: p, max: 1, mark: () => place[i] === c.ans ? 1 : 0, answered: () => place[i] !== null,
     blanks: () => place[i] === null ? [lbox] : [],
     annotate(s) {
@@ -1084,6 +1177,7 @@ function matchItem(p, host, left, right, ans, fbHtml) {
     status.textContent = marked ? "" : sel === null ? "All matched. Tap a 12-hour time to change its match." : `Now tap the 24-hour time that matches ${left[sel]}.`;
   }
   render();
+  regState(() => pair.slice(), x => { if (Array.isArray(x)) x.forEach((v, i) => { if (i < pair.length) pair[i] = typeof v === "number" && v >= 0 && v < right.length ? v : null; }); const nx = pair.findIndex(v => v === null); sel = nx >= 0 ? nx : null; render(); });
   const items = left.map((t, i) => reg({ part: p, max: 1, mark: () => pair[i] === ans[i] ? 1 : 0, answered: () => pair[i] !== null,
     blanks: () => pair[i] === null ? [wrap] : [],
     annotate(s) { marked = true; sel = null; render(); lb[i].classList.add(s ? "okc" : "badc"); if (pair[i] !== null) rb[pair[i]].classList.add(s ? "okc" : "badc"); } }));
@@ -1112,6 +1206,7 @@ function clockItem(p, host, target, fbHtml) {
   function set(v) { m = ((v % 720) + 720) % 720; touched = true; rng.value = m; draw(); if (started) updateNav(); }
   function draw() { rot(hh, m / 2); rot(mh, (m % 60) * 6); }
   draw();
+  regState(() => (touched ? m : null), x => { if (typeof x === "number") { m = ((x % 720) + 720) % 720; touched = true; rng.value = m; draw(); } });
   return reg({ part: p, max: 1, mark: () => touched && m === target ? 1 : 0, answered: () => touched, blanks: () => touched ? [] : [box],
     annotate(s) {
       rng.disabled = true;
@@ -1136,6 +1231,7 @@ function mapTapItem(p, host, ans, fbHtml) {
     const go = () => { if (isLocked(p)) return; const n = x.dataset.st; chosen.has(n) ? chosen.delete(n) : chosen.add(n); render(); if (started) updateNav(); };
     x.addEventListener("click", go); x.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); });
   render();
+  regState(() => [...chosen], x => { chosen.clear(); (Array.isArray(x) ? x : []).forEach(n => { if (names.includes(n)) chosen.add(n); }); render(); });
   const svg = m.querySelector("svg");
   const errors = () => names.filter(n => chosen.has(n) !== ans.includes(n)).length;
   return reg({ part: p, max: 2, mark: () => Math.max(0, 2 - errors()), answered: () => chosen.size > 0, blanks: () => chosen.size ? [] : [svg],
@@ -1157,6 +1253,7 @@ function sliderItem(p, host, label, target, fbHtml) {
   rng.addEventListener("input", () => { if (isLocked(p)) return; set(+rng.value); });
   function set(x) { v = ((x % 1440) + 1440) % 1440; touched = true; rng.value = v; out.textContent = t24(v); if (started) updateNav(); }
   out.textContent = t24(v);
+  regState(() => (touched ? v : null), x => { if (typeof x === "number") { v = ((x % 1440) + 1440) % 1440; touched = true; rng.value = v; out.textContent = t24(v); } });
   return reg({ part: p, max: 1, mark: () => touched && v === target ? 1 : 0, answered: () => touched, blanks: () => touched ? [] : [box],
     annotate(s) { rng.disabled = true; out.style.color = s ? "var(--ok)" : "var(--bad)"; if (!s) host.appendChild(fbBox(fbHtml)); } });
 }
@@ -1175,17 +1272,75 @@ function orderItem(p, host, opts, ans, fbHtml) {
     if (started) updateNav();
   }
   render();
+  regState(() => seq.slice(), x => { seq.length = 0; (Array.isArray(x) ? x : []).forEach(o => { if (opts.includes(o) && !seq.includes(o)) seq.push(o); }); render(); });
   const right = () => ans.filter((a, i) => seq[i] === a).length;
   return reg({ part: p, max: 2, mark: () => right() === ans.length ? 2 : right() >= 3 ? 1 : 0, answered: () => seq.length === opts.length,
     blanks: () => seq.length === opts.length ? [] : [slots],
     annotate(s) { sb.forEach((b, i) => b.classList.add(seq[i] === ans[i] ? "okc" : "badc")); if (s < 2) host.appendChild(fbBox(fbHtml)); } });
 }
 
+/* ---------- World map: tap a city, then tap its dot ---------- */
+const LAND = [
+  [[-168,66],[-160,70],[-140,70],[-125,72],[-95,72],[-80,73],[-62,67],[-55,52],[-66,45],[-70,41],[-76,35],[-81,31],[-80,25],[-82,27],[-84,30],[-90,29],[-97,27],[-97,22],[-92,18],[-87,21],[-86,15],[-83,9],[-78,8],[-80,9],[-85,12],[-92,15],[-100,17],[-105,20],[-110,23],[-112,29],[-117,33],[-121,35],[-124,40],[-124,46],[-127,50],[-133,55],[-140,59],[-150,60],[-156,57],[-165,60]],
+  [[-73,78],[-60,82],[-30,83],[-20,75],[-22,70],[-42,60],[-50,62],[-55,70]],
+  [[-80,9],[-75,11],[-62,11],[-50,0],[-35,-6],[-39,-14],[-41,-22],[-48,-26],[-53,-34],[-58,-38],[-65,-41],[-68,-50],[-70,-55],[-75,-50],[-73,-40],[-71,-30],[-70,-18],[-76,-14],[-81,-5],[-80,1],[-77,7]],
+  [[-10,36],[-9,43],[-2,44],[-5,48],[2,51],[8,54],[10,57],[5,62],[15,69],[28,71],[40,67],[45,68],[60,70],[70,73],[80,73],[100,77],[110,74],[130,72],[150,71],[170,70],[180,68],[180,65],[170,60],[163,55],[157,51],[160,60],[150,59],[140,54],[135,44],[130,42],[127,38],[127,35],[122,30],[120,23],[110,21],[108,16],[105,9],[100,13],[100,7],[104,1],[98,8],[97,17],[92,22],[87,21],[80,15],[77,8],[73,20],[67,25],[57,25],[56,27],[50,30],[48,29],[52,24],[56,26],[59,22],[52,16],[43,12],[39,21],[34,28],[35,33],[36,36],[28,37],[26,40],[23,37],[20,40],[15,45],[13,45],[18,40],[16,38],[12,44],[8,44],[3,43],[-1,38],[-6,37]],
+  [[-17,21],[-17,15],[-15,10],[-8,4],[5,5],[9,4],[10,-3],[13,-11],[12,-18],[15,-27],[18,-34],[26,-34],[33,-28],[35,-23],[40,-15],[40,-6],[44,0],[51,12],[43,11],[39,17],[33,30],[25,32],[20,31],[10,33],[10,37],[-6,36],[-10,30]],
+  [[114,-22],[114,-34],[118,-35],[124,-34],[132,-32],[138,-35],[141,-38],[150,-38],[153,-28],[153,-25],[146,-19],[142,-11],[136,-12],[130,-12],[125,-14],[122,-18]],
+  [[-6,50],[2,51],[0,54],[-2,57],[-5,59],[-6,56],[-5,54]],
+  [[130,31],[136,34],[140,36],[142,40],[141,45],[145,44],[140,41],[135,35]],
+  [[166,-46],[172,-41],[175,-37],[178,-38],[174,-41],[170,-46]],
+  [[95,5],[105,-6],[115,-8],[125,-9],[140,-8],[150,-10],[140,-3],[130,-1],[120,1],[110,2],[104,-1]],
+  [[44,-25],[47,-25],[50,-15],[49,-12],[44,-16]],
+  [[177.3,-17.4],[178.6,-17.6],[178.5,-18.3],[177.3,-18.1]]];
+const WDOTS = [["A", 72.8, 19.1, "Mumbai"], ["B", -79.4, 43.7, "Toronto"], ["C", 18.4, -33.9, "Cape Town"], ["D", 178.4, -18.1, "Suva"],
+  ["E", -123.1, 49.3, "Vancouver"], ["F", -43.2, -22.9, "Rio de Janeiro"], ["G", 116.4, 39.9, "Beijing"], ["H", 151.2, -33.9, "Sydney"]];
+function worldMapItem(p, host, cities) {
+  const X = lon => lon + 180, Y = lat => 90 - lat;
+  const place = cities.map(() => null); let sel = 0, marked = false;
+  const chips = el("div", { class: "chips" });
+  const btns = cities.map((c, i) => { const b = el("button", { type: "button", class: "chip city" }); b.addEventListener("click", () => { if (isLocked(p)) return; sel = i; render(); }); chips.appendChild(b); return b; });
+  const svg = el("svg:svg", { viewBox: "-4 10 370 140", class: "wmap", role: "img", "aria-label": "World map with lettered dots A to H" });
+  svg.appendChild(el("svg:rect", { x: -4, y: 10, width: 370, height: 140, class: "sea" }));
+  LAND.forEach(poly => svg.appendChild(el("svg:polygon", { class: "land", points: poly.map(([lo, la]) => X(lo).toFixed(1) + "," + Y(la).toFixed(1)).join(" ") })));
+  [["Perth", 115.9, -32], ["London", -0.1, 51.5]].forEach(([n, lo, la]) => {
+    const g = el("svg:g", { class: "ref" }); g.append(el("svg:circle", { cx: X(lo), cy: Y(la), r: 1.6 }), el("svg:text", { x: X(lo) - 3, y: Y(la) + 7, "text-anchor": "middle", text: n })); svg.appendChild(g); });
+  const marks = el("svg:g"); const dotEls = {};
+  WDOTS.forEach(([k, lo, la]) => {
+    const d = el("svg:circle", { cx: X(lo), cy: Y(la), r: 2.8, class: "dot" }); dotEls[k] = d;
+    const hit = el("svg:circle", { cx: X(lo), cy: Y(la), r: 8, class: "hit", tabindex: "0", role: "button", "aria-label": "Dot " + k });
+    const go = () => { if (isLocked(p)) return; if (sel === null) { status.textContent = "Tap a city button first, then tap a dot."; return; }
+      place.forEach((v, i) => { if (v === k) place[i] = null; }); place[sel] = k; const nx = place.findIndex(v => v === null); sel = nx >= 0 ? nx : null; render(); if (started) updateNav(); };
+    hit.addEventListener("click", go); hit.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    svg.append(d, el("svg:text", { x: X(lo) + (lo > 170 ? -3.6 : 3.6), y: Y(la) - 2.4, "text-anchor": lo > 170 ? "end" : "start", class: "dk", text: k }), hit);
+  });
+  svg.appendChild(marks);
+  const mbox = el("div", { class: "wmap-box" }, [svg]);
+  const status = el("p", { class: "status", "aria-live": "polite" });
+  host.append(chips, mbox, status);
+  function render() {
+    btns.forEach((b, i) => { b.textContent = cities[i].name + ": " + (place[i] ? "dot " + place[i] : "not placed"); b.setAttribute("aria-pressed", sel === i); });
+    Object.entries(dotEls).forEach(([k, d]) => d.classList.toggle("on", place.includes(k)));
+    marks.replaceChildren();
+    if (marked) cities.forEach((c, i) => {
+      const [, lo, la] = WDOTS.find(w => w[0] === c.ans);
+      marks.append(el("svg:circle", { cx: X(lo), cy: Y(la), r: 5.2, class: "okr" }), el("svg:text", { x: X(lo), y: Y(la) + 10, "text-anchor": c.ans === "D" ? "end" : "middle", class: "okt", text: c.name }));
+      if (place[i] && place[i] !== c.ans) { const [, lo2, la2] = WDOTS.find(w => w[0] === place[i]); marks.appendChild(el("svg:circle", { cx: X(lo2), cy: Y(la2), r: 5.2, class: "badr" })); }
+    });
+    status.textContent = marked ? "Green rings show where each city is." : sel === null ? "All cities placed. Tap a city button to move it." : `Now tap the dot where ${cities[sel].name} is.`;
+  }
+  render();
+  regState(() => place.slice(), x => { if (Array.isArray(x)) x.forEach((v, i) => { if (i < place.length) place[i] = WDOTS.some(w => w[0] === v) ? v : null; }); const nx = place.findIndex(v => v === null); sel = nx >= 0 ? nx : null; render(); });
+  return cities.map((c, i) => reg({ part: p, max: 1, mark: () => place[i] === c.ans ? 1 : 0, answered: () => place[i] !== null,
+    blanks: () => place[i] === null ? [mbox] : [],
+    annotate(s) { marked = true; sel = null; render(); btns[i].classList.add(s ? "should" : "wrong"); if (!s) host.appendChild(fbBox(c.fb)); } }));
+}
+
 /* ---------- Parts ---------- */
 const PARTS = [
   { name: "12-hour and 24-hour time", eyebrow: "Telling the time two ways" },
   { name: "Time zones in Australia", eyebrow: "Map · daylight saving" },
-  { name: "World time zones and UTC", eyebrow: "World clock · ahead or behind" },
+  { name: "World time zones and UTC", eyebrow: "World map · world clock · ahead or behind" },
   { name: "Calculating with UTC", eyebrow: "Different cities, different days" },
   { name: "Durations across time zones", eyebrow: "Flights · phone calls · sport" },
   { name: "Real world: flying to London", eyebrow: "Putting it all together" }
@@ -1207,9 +1362,9 @@ function finishPanel(p, panel) {
 /* ===== PART 1: 12-hour and 24-hour time ===== */
 (() => {
   const p = 1, panel = partPanel(p);
-  panel.appendChild(keyBox("<b>24-hour time</b> always has four digits. For pm times, add 12 to the hour (3:15 pm → 1515). The hour after midnight is 00 (12:30 am → 0030). 12 noon is 1200."));
+  panel.appendChild(keyBox("<b>24-hour time</b> always has four digits. For pm times, add 12 to the hour (4:50 pm → 1650). The hour after midnight is 00 (12:20 am → 0020). 12 noon is 1200."));
   const q1 = qBlock(panel, "Write each time in 24-hour time.", "Type");
-  q1.appendChild(tipBox("Type four digits, for example 0705 or 07:05. Do not type am or pm."));
+  q1.appendChild(tipBox("Type four digits, for example 0640 or 06:40. Do not type am or pm."));
   const L1 = qlist(q1);
   const T1 = [
     ["7:05 am", T(7, 5), "Morning times keep the same hour. Add a 0 at the front to make four digits: 7:05 am = <b>0705</b>."],
@@ -1217,7 +1372,7 @@ function finishPanel(p, panel) {
     ["9:40 pm", T(21, 40), "It is pm, so add 12 to the hour: 9 + 12 = 21. The answer is <b>2140</b>."],
     ["12:30 am (half past midnight)", T(0, 30), "The hour after midnight is 00, so 12:30 am = <b>0030</b>."],
     ["twenty to eleven at night", T(22, 40), "Twenty to eleven is 20 minutes before 11:00, which is 10:40. At night is pm: 10 + 12 = 22. The answer is <b>2240</b>."]];
-  const i1 = T1.map(([t, v, why], k) => { const w = qa(L1); const inp = box(t + " in 24-hour time", "time", "0000"); row(w, [txt(ql(k) + t + " ="), inp]); return timeItem(p, inp, v, w, why, true); });
+  const i1 = T1.map(([t, v, why], k) => { const w = qa(L1); const inp = ibox(t + " in 24-hour time", "time", "0000"); row(w, [txt(ql(k) + t + " ="), inp]); return timeItem(p, inp, v, w, why, true); });
   group(p, q1, i1);
 
   const q2 = qBlock(panel, "Choose the 12-hour time for each 24-hour time.", "Tap to choose");
@@ -1263,9 +1418,9 @@ function finishPanel(p, panel) {
 
   const q2 = qBlock(panel, "It is <b>0915</b> in Perth on a winter morning. What time is it in Sydney?", "With steps");
   const L2 = qlist(q2);
-  const s1 = qa(L2); const d1 = box("Hours Sydney is ahead"); row(s1, [txt("<b>Step 1.</b> Sydney is"), d1, unit("hours ahead of Perth.")]);
+  const s1 = qa(L2); const d1 = ibox("Hours Sydney is ahead"); row(s1, [txt("<b>Step 1.</b> Sydney is"), d1, unit("hours ahead of Perth.")]);
   const s2 = qa(L2); s2.appendChild(txt("<b>Step 2.</b> To get the Sydney time, do you add or subtract?"));
-  const s3 = qa(L2); const t3 = box("Sydney time", "time", "0000"); row(s3, [txt("<b>Step 3.</b> The time in Sydney is"), t3]);
+  const s3 = qa(L2); const t3 = ibox("Sydney time", "time", "0000"); row(s3, [txt("<b>Step 3.</b> The time in Sydney is"), t3]);
   const i2 = [numItem(p, d1, 2, s1, "Sydney is UTC+10 and Perth is UTC+8: 10 − 8 = <b>2</b> hours."),
     choiceItem(p, s2, ["Add 2 hours", "Subtract 2 hours"], "Add 2 hours", s2, "Sydney is <b>ahead</b> of Perth, so you <b>add</b>."),
     timeItem(p, t3, T(11, 15), s3, "0915 + 2 hours = <b>1115</b>.")];
@@ -1288,7 +1443,7 @@ function finishPanel(p, panel) {
   const C4 = [["Sydney", T(16, 0), "1 pm = 1300. NSW uses daylight saving, so Sydney is UTC+10 + 1 = UTC+11. That is 11 − 8 = 3 hours ahead of Perth. 1300 + 3 h = <b>1600</b>."],
     ["Brisbane", T(15, 0), "1 pm = 1300. Queensland does <b>not</b> use daylight saving, so Brisbane stays UTC+10, 2 hours ahead. 1300 + 2 h = <b>1500</b>."],
     ["Adelaide", T(15, 30), "1 pm = 1300. SA uses daylight saving, so Adelaide is UTC+9:30 + 1 = UTC+10:30. That is 2 h 30 min ahead of Perth. 1300 + 2 h 30 min = <b>1530</b>."]];
-  const i4 = C4.map(([c, v, why], k) => { const w = qa(L4); const t = box(c + " time", "time", "0000"); row(w, [txt(ql(k) + c + ":"), t]); return timeItem(p, t, v, w, why); });
+  const i4 = C4.map(([c, v, why], k) => { const w = qa(L4); const t = ibox(c + " time", "time", "0000"); row(w, [txt(ql(k) + c + ":"), t]); return timeItem(p, t, v, w, why); });
   group(p, q4, i4);
   finishPanel(p, panel);
 })();
@@ -1296,6 +1451,15 @@ function finishPanel(p, panel) {
 /* ===== PART 3: world time zones and UTC ===== */
 (() => {
   const p = 3, panel = partPanel(p);
+  const qw = qBlock(panel, "Find each city on the world map. Tap a city, then tap its dot.", "Tap the map");
+  qw.appendChild(tipBox("Perth and London are labelled to help you."));
+  const iw = worldMapItem(p, qw, [
+    { name: "Beijing", ans: "G", fb: "<b>Beijing</b> is the capital of China, in eastern Asia: <b>dot G</b>." },
+    { name: "Suva", ans: "D", fb: "<b>Suva</b> is the capital of Fiji, a group of islands in the South Pacific, east of Australia: <b>dot D</b>." },
+    { name: "Toronto", ans: "B", fb: "<b>Toronto</b> is in eastern Canada, near the Great Lakes: <b>dot B</b>." },
+    { name: "Vancouver", ans: "E", fb: "<b>Vancouver</b> is on the west coast of Canada, on the Pacific Ocean: <b>dot E</b>." }]);
+  group(p, qw, iw);
+
   const q1 = qBlock(panel, "A world clock shows these times when it is <b>1200 UTC</b>. Work out each city's UTC offset, then place it on the number line.", "Tap to place");
   q1.appendChild(el("div", { class: "ctx" }, [hTable([["City", "World clock"], ["Vancouver", "0400"], ["Toronto", "0700"], ["London", "1200"], ["Beijing", "2000"], ["Suva (Fiji)", "0000 next day"]]),
     el("p", { class: "status", text: "All cities are on standard time (no daylight saving)." })]));
@@ -1324,9 +1488,9 @@ function finishPanel(p, panel) {
 
   const q3 = qBlock(panel, "It is <b>1600 on Tuesday</b> in Perth (UTC+8). What is the time and day in Toronto (UTC−5)?", "With steps");
   const L3 = qlist(q3);
-  const s1 = qa(L3); const d1 = box("Time difference in hours"); row(s1, [txt("<b>Step 1.</b> Time difference = 8 − (−5) ="), d1, unit("hours")]);
+  const s1 = qa(L3); const d1 = ibox("Time difference in hours"); row(s1, [txt("<b>Step 1.</b> Time difference = 8 − (−5) ="), d1, unit("hours")]);
   const s2 = qa(L3); s2.appendChild(txt("<b>Step 2.</b> Toronto is"));
-  const s3 = qa(L3); const t3 = box("Toronto time", "time", "0000"); row(s3, [txt("<b>Step 3.</b> Time in Toronto:"), t3]);
+  const s3 = qa(L3); const t3 = ibox("Toronto time", "time", "0000"); row(s3, [txt("<b>Step 3.</b> Time in Toronto:"), t3]);
   const s4 = qa(L3); s4.appendChild(txt("<b>Step 4.</b> Day in Toronto:"));
   const i3 = [numItem(p, d1, 13, s1, "8 − (−5) = 8 + 5 = <b>13</b> hours. Subtracting a negative is the same as adding."),
     choiceItem(p, s2, ["ahead of Perth, so add", "behind Perth, so subtract"], "behind Perth, so subtract", s2, "−5 is smaller than +8, so Toronto is <b>behind</b>: subtract."),
@@ -1341,12 +1505,12 @@ function finishPanel(p, panel) {
   const p = 4, panel = partPanel(p);
   panel.appendChild(keyBox("<b>Using UTC:</b> time difference = bigger offset − smaller offset. Going to a city with a bigger offset, <b>add</b>. Going to a smaller offset, <b>subtract</b>. Check whether you passed midnight."));
   const q1 = qBlock(panel, "It is <b>1430</b> in Beijing (UTC+8). What time is it in Suva (UTC+12)?", "No steps");
-  const w1 = qa(q1); const t1 = box("Suva time", "time", "0000"); row(w1, [txt("Suva:"), t1]);
+  const w1 = qa(q1); const t1 = ibox("Suva time", "time", "0000"); row(w1, [txt("Suva:"), t1]);
   const i1 = timeItem(p, t1, T(18, 30), w1, "12 − 8 = 4 hours. Suva has the bigger offset, so add: 1430 + 4 h = <b>1830</b>.");
   group(p, q1, [i1]);
 
   const q2 = qBlock(panel, "It is <b>1900 on Monday</b> in Vancouver (UTC−8). What is the time and day in Perth (UTC+8)?", "No steps");
-  const w2 = qa(q2); const t2 = box("Perth time", "time", "0000"); row(w2, [txt("Perth time:"), t2]);
+  const w2 = qa(q2); const t2 = ibox("Perth time", "time", "0000"); row(w2, [txt("Perth time:"), t2]);
   const w2b = qa(q2); w2b.appendChild(txt("Perth day:"));
   const i2 = [timeItem(p, t2, T(11, 0), w2, "8 − (−8) = 16 hours ahead. 1900 + 16 h = 3500. Take away 24 h: 3500 − 2400 = <b>1100</b>."),
     choiceItem(p, w2b, ["Sunday", "Monday", "Tuesday"], "Tuesday", w2b, "Adding 16 hours to 1900 goes past midnight, so it is the next day: <b>Tuesday</b>.")];
@@ -1354,8 +1518,8 @@ function finishPanel(p, panel) {
 
   const q3 = qBlock(panel, "On New Year's Eve, Sydney is on daylight saving (UTC+11) and London is UTC+0. Sydney's fireworks start at <b>0000 on 1 January</b>.", "No steps");
   const L3 = qlist(q3);
-  const a = qa(L3); const d3 = box("Hours difference"); row(a, [txt(ql(0) + "London is"), d3, unit("hours behind Sydney.")]);
-  const b = qa(L3); const t3 = box("London time", "time", "0000"); row(b, [txt(ql(1) + "London time when the fireworks start:"), t3]);
+  const a = qa(L3); const d3 = ibox("Hours difference"); row(a, [txt(ql(0) + "London is"), d3, unit("hours behind Sydney.")]);
+  const b = qa(L3); const t3 = ibox("London time", "time", "0000"); row(b, [txt(ql(1) + "London time when the fireworks start:"), t3]);
   const c = qa(L3); c.appendChild(txt(ql(2) + "London date:"));
   const i3 = [numItem(p, d3, 11, a, "11 − 0 = <b>11</b> hours."),
     timeItem(p, t3, T(13, 0), b, "Go back 11 hours from midnight: 2400 − 11 h = <b>1300</b>."),
@@ -1370,7 +1534,7 @@ function finishPanel(p, panel) {
   group(p, qo, [io]);
 
   const q4 = qBlock(panel, "It is <b>1000</b> in Adelaide in winter (UTC+9:30). What time is it in Perth?", "No steps");
-  const w4 = qa(q4); const t4 = box("Perth time", "time", "0000"); row(w4, [txt("Perth:"), t4]);
+  const w4 = qa(q4); const t4 = ibox("Perth time", "time", "0000"); row(w4, [txt("Perth:"), t4]);
   const i4 = timeItem(p, t4, T(8, 30), w4, "9:30 − 8 = 1 h 30 min. Perth has the smaller offset, so subtract: 1000 − 1 h 30 min = <b>0830</b>.");
   group(p, q4, [i4]);
   finishPanel(p, panel);
@@ -1382,9 +1546,10 @@ function finishPanel(p, panel) {
   panel.appendChild(keyBox("<b>Finding a duration:</b> change both times into the <b>same</b> time zone first, then find the time between them. Using 24-hour time stops am/pm mix-ups."));
   const q1 = qBlock(panel, "In January, a flight leaves Perth (UTC+8) at <b>0900</b> Perth time and lands in Sydney (UTC+11) at <b>1615</b> Sydney time. How long is the flight?", "With steps");
   const L1 = qlist(q1);
-  const s1 = qa(L1); const t1 = box("Landing time in Perth time", "time", "0000"); row(s1, [txt("<b>Step 1.</b> Sydney is 3 hours ahead. Write the landing time in Perth time:"), t1]);
+  const s1 = qa(L1); const t1 = ibox("Landing time in Perth time", "time", "0000"); row(s1, [txt("<b>Step 1.</b> Sydney is 3 hours ahead. Write the landing time in Perth time:"), t1]);
   const s2 = qa(L1); const [h2, m2] = durRow(s2, "<b>Step 2.</b> Flight time:", "Flight time");
   const s3 = qa(L1); s3.appendChild(txt("<b>Step 3.</b> Write the extra minutes as a fraction of an hour."));
+  s3.appendChild(tipBox("Type a fraction with a slash, for example 30/60. In the first box you can also type a decimal, such as 0.5."));
   const i1 = [timeItem(p, t1, T(13, 15), s1, "Perth is 3 hours behind Sydney, so subtract: 1615 − 3 h = <b>1315</b> Perth time."),
     durItem(p, h2, m2, 4, 15, s2, "0900 to 1315: 0900 → 1300 is 4 h, then 15 more minutes. The flight takes <b>4 h 15 min</b>."),
     ...fracPair(p, s3, "15 minutes", 15, 60, "There are 60 minutes in an hour, so 15 minutes = <b>15/60</b> of an hour.")];
@@ -1392,14 +1557,14 @@ function finishPanel(p, panel) {
 
   const q2 = qBlock(panel, "Mia in Perth (UTC+8) phones her cousin in Toronto (UTC−5). The call starts at <b>2140</b> Perth time. Her cousin says it ends at <b>0925</b> Toronto time.", "No steps");
   const L2 = qlist(q2);
-  const a = qa(L2); const d2 = box("Call length in minutes"); row(a, [txt(ql(0) + "How long was the call?"), d2, unit("minutes")]);
+  const a = qa(L2); const d2 = ibox("Call length in minutes"); row(a, [txt(ql(0) + "How long was the call?"), d2, unit("minutes")]);
   const b = qa(L2); b.appendChild(txt(ql(1) + "Write the call length as a fraction of an hour."));
   const i2 = [numItem(p, d2, 45, a, "Toronto is 13 hours behind Perth. Start time in Toronto: 2140 − 13 h = 0840. From 0840 to 0925 is 20 + 25 = <b>45 minutes</b>."),
     ...fracPair(p, b, "45 minutes", 45, 60, "45 minutes out of 60 minutes = <b>45/60</b> of an hour.")];
   group(p, q2, i2);
 
   const q3 = qBlock(panel, "A soccer final in London (UTC+0) kicks off at <b>1945 on Saturday</b> and lasts <b>2 h 30 min</b>. When does it finish in Perth time?", "No steps");
-  const w3 = qa(q3); const t3 = box("Finish time in Perth", "time", "0000"); row(w3, [txt("Perth time:"), t3]);
+  const w3 = qa(q3); const t3 = ibox("Finish time in Perth", "time", "0000"); row(w3, [txt("Perth time:"), t3]);
   const w3b = qa(q3); w3b.appendChild(txt("Perth day:"));
   const i3 = [timeItem(p, t3, T(6, 15), w3, "Finish in London: 1945 + 2 h 30 min = 2215. Perth is 8 hours ahead: 2215 + 8 h = 3015, and 3015 − 2400 = <b>0615</b>."),
     choiceItem(p, w3b, ["Saturday", "Sunday"], "Sunday", w3b, "Adding the 8 hours goes past midnight, so it finishes on <b>Sunday</b> morning in Perth.")];
@@ -1413,12 +1578,12 @@ function finishPanel(p, panel) {
   panel.appendChild(el("div", { class: "ctx", html: "<p>The non-stop flight from Perth to London is one of the longest in the world. You leave Perth (UTC+8) at <b>1820 on Friday</b>. The flight takes <b>17 h 20 min</b>. It is January, so London is on UTC+0.</p>" }));
   const q = qBlock(panel, "Plan your trip.", "Real world");
   const L = qlist(q);
-  const a = qa(L); const ta = box("Perth time when you land", "time", "0000"); row(a, [txt(ql(0) + "What time is it <b>in Perth</b> when you land?"), ta]);
+  const a = qa(L); const ta = ibox("Perth time when you land", "time", "0000"); row(a, [txt(ql(0) + "What time is it <b>in Perth</b> when you land?"), ta]);
   const a2 = qa(L); a2.appendChild(txt("Day in Perth when you land:"));
-  const b = qa(L); const tb = box("London time when you land", "time", "0000"); row(b, [txt(ql(1) + "What is the <b>London</b> time when you land?"), tb]);
+  const b = qa(L); const tb = ibox("London time when you land", "time", "0000"); row(b, [txt(ql(1) + "What is the <b>London</b> time when you land?"), tb]);
   const b2 = qa(L); b2.appendChild(txt("Day in London when you land:"));
   const c = qa(L); c.appendChild(txt(ql(2) + "Perth is 8 hours ahead of London. What fraction of a day is 8 hours?"));
-  const fa = box("8 hours as a fraction of a day", "frac", "?/?"), fs = box("8 hours as a fraction of a day, simplest form", "frac", "simplest");
+  const fa = ibox("8 hours as a fraction of a day", "frac", "?/?"), fs = ibox("8 hours as a fraction of a day, simplest form", "frac", "simplest");
   row(c, [txt("8 hours ="), fa, unit("="), fs, unit("of a day")]);
   const d = qa(L); d.appendChild(txt(ql(3) + "Your family in Perth is awake from 0700 to 2100. Which London time is best for a video call home?"));
   const items = [
@@ -1472,7 +1637,7 @@ function updateNav() {
   $("nextBtn").textContent = endedEarly ? (ALL_PARTS.some(q => q > p && checked[q]) ? "Next part" : "Back to my scores") : p === NP ? "Go to submit page" : "Next part";
   const h = $("navHint");
   h.classList.toggle("warn", !checked[p] && miss > 0);
-  h.textContent = checked[p] ? "" : miss ? `You missed ${miss} answer${miss > 1 ? "s" : ""}. Fill in the orange ${miss > 1 ? "ones" : "one"}, then press Check answers again.` : done ? "Press Check answers to see how you went." : "Answer every question in this part, then press Check answers.";
+  h.textContent = checked[p] ? "" : miss ? "You missed some answers. Fill in the boxes flashing orange, then press Check answers again." : done ? "Press Check answers to see how you went." : "Answer every question in this part, then press Check answers.";
 }
 function renderSteps() {
   const st = $("steps"); st.replaceChildren();
@@ -1501,6 +1666,25 @@ $("nextBtn").addEventListener("click", () => {
 $("revBack").addEventListener("click", () => showScreen(String(NP)));
 
 /* ---------- Check answers ---------- */
+const parts = () => ALL_PARTS.map(p => { if (!checked[p]) return null; const [s, m] = partScore(p); return m ? s / m : 0; });
+function answers() { return { w: STATE.map(x => x.get()), checked: ALL_PARTS.filter(p => checked[p]), cur }; }
+// Lock and mark one part. quiet = restoring after a refresh (no scrolling, nothing sent).
+function markPart(p, quiet) {
+  checked[p] = true;
+  $("s-" + p).querySelectorAll("input.box").forEach(i => i.readOnly = true);
+  $("s-" + p).querySelectorAll("input.rng").forEach(r => r.disabled = true);
+  $("s-" + p).querySelectorAll(".missing").forEach(e => e.classList.remove("missing"));
+  Q.filter(q => q.part === p).forEach(q => q.annotate(q.mark()));
+  const [s, m] = partScore(p);
+  const r = $("res-" + p);
+  r.className = "part-result " + (s === m ? "good" : "mixed");
+  r.innerHTML = `<strong>Part ${p}: ${s}/${m} (${pct(s, m)})</strong><span>${s === m ? "All correct. Well done!" : "Read the feedback in the red boxes above, then go to the " + (p === NP ? "submit page." : "next part.")}</span>`;
+  r.hidden = false;
+  if (quiet) return;
+  updateNav();
+  const firstFb = $("s-" + p).querySelector(".fb");
+  (firstFb || r).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+}
 $("checkBtn").addEventListener("click", () => {
   const p = +cur;
   if (checked[p] || submitted) return;
@@ -1511,56 +1695,66 @@ $("checkBtn").addEventListener("click", () => {
     if (blanks[0]) blanks[0].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
     return;
   }
-  checked[p] = true;
-  $("s-" + p).querySelectorAll("input.box").forEach(i => i.readOnly = true);
-  Q.filter(q => q.part === p).forEach(q => q.annotate(q.mark()));
-  const [s, m] = partScore(p);
-  const r = $("res-" + p);
-  r.className = "part-result " + (s === m ? "good" : "mixed");
-  r.innerHTML = `<strong>Part ${p}: ${s}/${m} (${pct(s, m)})</strong><span>${s === m ? "All correct. Well done!" : "Read the feedback in the red boxes above, then go to the next part."}</span>`;
-  r.hidden = false;
-  sendLive(); // this part's score goes to the teacher's screen
-  updateNav();
-  const firstFb = $("s-" + p).querySelector(".fb");
-  (firstFb || r).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  markPart(p, false);
+  saveResume(answers());
+  sendProgress(parts(), false); // this part's score goes to the teacher's screen
 });
 
-/* ---------- Start ---------- */
+/* ---------- Start (or carry on after a refresh) ---------- */
 const studentClass = () => LINK_CLASS || $("cl").value.trim();
 const nameOK = () => $("fn").value.trim() && studentClass();
 ["fn", "cl"].forEach(id => $(id).addEventListener("input", () => $("startBtn").disabled = !nameOK()));
 $("nameForm").addEventListener("submit", e => { e.preventDefault(); if (nameOK()) $("startBtn").click(); });
-// Enter starts the task once the details are filled in; otherwise it moves to the box that is still empty.
 ["fn", "cl"].forEach(id => $(id).addEventListener("keydown", e => {
   if (e.key !== "Enter") return;
   e.preventDefault();
   if (nameOK()) { $("startBtn").click(); return; }
-  if (!$("fn").value.trim()) $("fn").focus();
-  else if (!LINK_CLASS) $("cl").focus();
+  if (!$("fn").value.trim()) $("fn").focus(); else if (!LINK_CLASS) $("cl").focus();
 }));
+function restore(saved) {
+  if (saved && Array.isArray(saved.w)) STATE.forEach((x, i) => { try { x.set(saved.w[i]); } catch (e) {} });
+  (saved && Array.isArray(saved.checked) ? saved.checked : []).forEach(p => { if (ALL_PARTS.includes(p)) markPart(p, true); });
+  const want = saved && saved.cur;
+  if (want === "review" && allChecked()) return showScreen("review");
+  const f = frontier();
+  showScreen(isPart(String(want)) && +want <= f && +want <= NP ? String(want) : String(Math.min(f, NP)));
+}
 $("startBtn").addEventListener("click", () => {
-  if (!nameOK()) return;
-  started = true; startTime = Date.now();
-  $("who").textContent = $("fn").value.trim() + " · " + studentClass();
+  if (!nameOK() || started) return;
+  const name = $("fn").value.trim(), cls = studentClass();
+  started = true;
+  const saved = beginAttempt(name, cls);
+  $("who").textContent = name + " · " + cls;
   ["fn", "cl"].forEach(id => $(id).disabled = true);
-  $("top").hidden = false; $("endBtn").hidden = false; showScreen("1"); tick(); setInterval(tick, 1000);
-  sendLive(); // name goes to the teacher's screen
+  $("top").hidden = false; $("endBtn").hidden = false;
+  if (saved) restore(saved); else showScreen("1");
+  tick(); setInterval(tick, 1000);
+  saveResume(answers());
+  sendProgress(parts(), false); // name goes to the teacher's screen
 });
-function elapsed() { const s = Math.floor(((submitted ? endTime : Date.now()) - startTime) / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+// Save answers as the student works (and every 5 seconds), so a refresh can carry on.
+let saveT = 0;
+function saveSoon() { if (!started || submitted) return; clearTimeout(saveT); saveT = setTimeout(() => saveResume(answers()), 400); }
+if (MODE === "student") { document.addEventListener("input", saveSoon); document.addEventListener("click", () => setTimeout(saveSoon, 0)); }
+setInterval(() => { if (started && !submitted) saveResume(answers()); }, 5000);
+window.addEventListener("pagehide", () => { if (started && !submitted) saveResume(answers()); });
+const mmss = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+function elapsed() { return mmss(activeMs()); }
 function tick() {
   if (!started) return;
   const t = $("timer"); t.textContent = elapsed() + (submitted ? "" : " / " + SUGGESTED_MINUTES + ":00");
-  t.classList.toggle("over", !submitted && Date.now() - startTime > SUGGESTED_MINUTES * 60000);
+  t.classList.toggle("over", !submitted && activeMs() > SUGGESTED_MINUTES * 60000);
 }
 window.addEventListener("beforeunload", e => {
   if (MODE !== "student") return;
-  if ((started && !submitted) || (submitted && !allSent())) { e.preventDefault(); e.returnValue = ""; }
+  if ((started && !submitted) || (AT && !allSent())) { e.preventDefault(); e.returnValue = ""; }
 });
 
 /* ---------- Scores + submit ---------- */
-// Overall = total marks earned ÷ marks available. Ending early: only checked parts count; parts never checked are "not done".
+// Overall = the average of the part percentages, so every part counts equally. Ending early: only checked parts count.
 const countedParts = () => ALL_PARTS.filter(p => !endedEarly || checked[p]);
-function totals() { let s = 0, m = 0; countedParts().forEach(p => { const [a, b] = partScore(p); s += a; m += b; }); return [s, m]; }
+function overallAvg() { const L = countedParts().map(p => { const [s, m] = partScore(p); return m ? s / m : 0; }); return L.length ? L.reduce((a, b) => a + b, 0) / L.length : null; }
+let finalOverall;
 function buildReview() {
   const t = $("scoreTable"); t.replaceChildren();
   t.appendChild(el("tr", {}, [el("th", { text: "Part" }), el("th", { text: "Score", style: "text-align:right" }), el("th", { text: "Percent", style: "text-align:right" })]));
@@ -1569,17 +1763,18 @@ function buildReview() {
     const [s, m] = partScore(p);
     t.appendChild(el("tr", {}, [el("td", { text: p + ". " + PARTS[p - 1].name }), el("td", { class: "n", text: s + "/" + m }), el("td", { class: "n", text: pct(s, m) })]));
   }
-  const [s, m] = totals();
-  t.appendChild(el("tr", { class: "total" }, [el("td", { text: "Total" }), el("td", { class: "n", text: m ? s + "/" + m : "not done" }), el("td", { class: "n", text: m ? pct(s, m) : "not done" })]));
+  const o = finalOverall !== undefined ? finalOverall : overallAvg();
+  t.appendChild(el("tr", { class: "total" }, [el("td", { text: "Overall" }), el("td", { class: "n", text: "" }), el("td", { class: "n", text: o === null ? "not done" : Math.round(o * 100) + "%" })]));
 }
 $("submitBtn").addEventListener("click", () => {
   if (submitted || !allChecked()) return;
-  submitted = true; endTime = Date.now(); tick();
+  submitted = true; finishAttempt(); tick();
+  finalOverall = sendProgress(parts(), true);
   $("submitBtn").disabled = true; $("submitBtn").textContent = "Submitted"; $("revBack").hidden = true;
   $("revEyebrow").textContent = "Submitted"; $("revTitle").textContent = "Well done, " + $("fn").value.trim();
   $("revSub").textContent = "Time taken: " + elapsed() + ". You can tap a part number at the top to look back at your feedback.";
   $("endBtn").hidden = true; $("endConfirm").hidden = true;
-  sendLive(); showAgain();
+  buildReview(); showAgain();
 });
 
 /* ---------- End my task early ---------- */
@@ -1588,120 +1783,53 @@ $("endNo").addEventListener("click", () => { $("endConfirm").hidden = true; $("e
 $("endYes").addEventListener("click", () => {
   $("endConfirm").hidden = true;
   if (submitted) return;
-  endedEarly = true; submitted = true; endTime = Date.now(); tick();
+  endedEarly = true; submitted = true; finishAttempt(); tick();
   document.querySelectorAll("#app input.box").forEach(i => i.readOnly = true);
   document.querySelectorAll("#app input.rng").forEach(r => r.disabled = true);
   document.querySelectorAll("#app .missing").forEach(e => e.classList.remove("missing"));
+  finalOverall = sendProgress(parts(), true, true);
   $("endBtn").hidden = true;
   $("submitBtn").hidden = true; $("revBack").hidden = true;
   $("revEyebrow").textContent = "Task ended"; $("revTitle").textContent = "Well done, " + $("fn").value.trim();
   $("revSub").textContent = "Time taken: " + elapsed() + ". Your scores have been sent to your teacher. Parts you didn't check show as not done." + (ALL_PARTS.some(p => checked[p]) ? " You can tap a part number at the top to look back at your feedback." : "");
-  showScreen("review");
-  sendLive(); showAgain();
+  showScreen("review"); showAgain();
 });
 
 /* ---------- Start again (as many times as they like, on any device) ---------- */
 const RESTART_KEY = TASK_SLUG + ":restart";
 function showAgain() { $("againBtn").hidden = false; updateAgain(); }
-function updateAgain() { if (!submitted) return; const ok = allSent() && liveLibReady(); $("againBtn").disabled = !ok; $("againNote").hidden = ok; }
+function updateAgain() { if (!submitted) return; const ok = allSent(); $("againBtn").disabled = !ok; $("againNote").hidden = ok; }
 $("againBtn").addEventListener("click", () => {
   if (!submitted || !allSent()) return;
   try { sessionStorage.setItem(RESTART_KEY, $("fn").value.trim()); } catch (e) {}
   location.reload();
 });
 
-/* =====================================================================
-   LIVE SENDING (student → teacher's screen)
-   Each update holds the student's whole progress, so a missed update is
-   covered by the next. Unsent results are kept in this browser and resent
-   until the teacher's screen confirms them.
-   ===================================================================== */
-const OUTBOX = TASK_SLUG + ":outbox:" + ROOM;
-const attemptId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const DEVICE_KEY = TASK_SLUG + ":device";
-const deviceId = (() => { const d = store.get(DEVICE_KEY); if (typeof d === "string" && /^[A-Z2-9]{10}$/.test(d)) return d; const n = uid(10); store.set(DEVICE_KEY, n); return n; })();
-let seq = 0, sentAt = 0, stBusy = false;
-
-function progressPayload() {
-  const r4 = x => Math.round(x * 10000) / 10000;
-  const parts = [1, 2, 3, 4, 5, 6].map(p => { if (!checked[p]) return null; const [s, m] = partScore(p); return r4(s / m); });
-  let overall = null;
-  if (submitted) { const [s, m] = totals(); overall = m ? r4(s / m) : null; }
-  return { type: "progress", room: ROOM, id: attemptId, startedAt: startTime, device: deviceId, seq: ++seq, name: $("fn").value.trim(), cls: studentClass(), parts, overall, finished: submitted, endedEarly, submittedAt: submitted ? endTime : null, acked: false };
-}
-function allSent() { const o = currentOutbox(); return !o || o.acked; }
-function sendLive() {
-  if (MODE !== "student") return;
-  const payload = progressPayload();
-  payload.savedAt = Date.now();
-  store.set(OUTBOX, payload);
-  outboxMem = payload;
-  sentAt = 0; stTick(true);
-  updateSendStatus();
-}
-let outboxMem = null; // copy in memory in case browser storage is blocked
-function currentOutbox() { return store.get(OUTBOX) || outboxMem; }
-// Post the latest progress to Firebase (no sign-in needed); resend every 8 seconds until the teacher's screen confirms it.
-async function flushOutbox(force) {
-  const o = currentOutbox();
-  if (!o || o.acked || !/^[A-Z2-9]{6}$/.test(ROOM)) return;
-  if (!force && sentAt && Date.now() - sentAt < 8000) return;
-  sentAt = Date.now();
-  const m = fbMsg(o); if (!m) return;
-  try { await fbReq("POST", ROOM + "/in", m); } catch (e) {}
-}
-// Check for the teacher's reply, only while something is waiting.
-async function pollReplies() {
-  let got; try { got = await fbReq("GET", ROOM + "/out/" + deviceId); } catch (e) { return; }
-  if (!got || typeof got !== "object") return;
-  for (const k of Object.keys(got)) {
-    let d = null; try { d = JSON.parse(got[k] && got[k].p); } catch (e) {}
-    fbReq("DELETE", ROOM + "/out/" + deviceId + "/" + k).catch(() => {});
-    if (!d || d.type !== "ack") continue;
-    const o = currentOutbox();
-    if (o && d.id === o.id && d.seq >= o.seq) { o.acked = true; store.set(OUTBOX, o); outboxMem = o; }
-  }
-  updateSendStatus();
-}
-async function stTick(force) {
-  if (MODE !== "student" || stBusy || allSent()) return;
-  stBusy = true;
-  try { await flushOutbox(force); await pollReplies(); } finally { stBusy = false; }
-}
-function ensureConnection() { stTick(true); }
-setInterval(() => stTick(false), 2000);
-window.addEventListener("online", () => { if (MODE === "student" && !allSent()) stTick(true); });
-
-function updateSendStatus() {
+/* ---------- Sending status (hook used by the connection code) ---------- */
+function onSendStatus(sent) {
   if (MODE !== "student" || !started) return;
-  const o = currentOutbox();
-  const sent = !o || o.acked;
   const pill = $("liveStat");
-  // Full wording, plus a short form that only shows on an upright phone (screen readers always get the full wording)
   const say = (long, short, cls) => { pill.className = "live-stat" + cls; pill.replaceChildren(el("span", { class: "ls-long", text: long }), el("span", { class: "ls-short", "aria-hidden": "true", text: short })); };
-  if (!liveLibReady()) say("Can't reach your teacher's screen", "Not sent", "");
-  else if (sent) say("Sent to your teacher ✓", "✓ Sent", " ok");
-  else say("Waiting for your teacher's screen…", "Waiting…", "");
+  if (sent) say("Sent to your teacher ✓", "✓ Sent", " ok"); else say("Waiting for your teacher's screen. Keep this page open…", "Waiting…", "");
   if (submitted) {
     updateAgain();
     const s = $("saveStatus"); s.hidden = false;
-    if (sent && liveLibReady()) { s.className = "save ok"; s.textContent = "Sent to your teacher ✓"; }
+    if (sent) { s.className = "save ok"; s.textContent = "Sent to your teacher ✓"; }
     else { s.className = "save wait"; s.textContent = "Waiting for your teacher's screen. Keep this page open and your results will send automatically."; }
   }
 }
 
 /* ---------- Start the right page ---------- */
 if (MODE === "teacher") {
+  $("teacher").hidden = false;
   teacherInit();
+  if (TS) showLive(); else showSetup();
 } else {
   $("app").hidden = false;
   document.title = TASK_TITLE;
   if (LINK_CLASS) { $("classTag").hidden = false; $("classShow").textContent = LINK_CLASS; }
   else { $("classField").hidden = false; $("cl").required = true; }
-  // A result from an earlier visit that never reached the teacher is sent now.
-  purgeExpired();
-  const leftover = store.get(OUTBOX);
-  if (leftover && !leftover.acked) { outboxMem = leftover; ensureConnection(); }
+  studentInit();
   // Start again: the same student goes straight back in with a fresh task.
   let again = ""; try { again = sessionStorage.getItem(RESTART_KEY) || ""; sessionStorage.removeItem(RESTART_KEY); } catch (e) {}
   if (again) { $("fn").value = again; $("startBtn").disabled = !nameOK(); if (nameOK()) $("startBtn").click(); }
